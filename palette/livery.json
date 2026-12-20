@@ -1,0 +1,755 @@
+{
+  "version": "0.1",
+  "units": {
+    "dimension": "px",
+    "duration": "ms"
+  },
+  "base": {
+    "base.color.amber": "#F2B84B",
+    "base.color.asphalt": "#0B0B0C",
+    "base.color.blue": "#3D8BFF",
+    "base.color.body": "#CFCDC6",
+    "base.color.carbon": "#141416",
+    "base.color.chalk": "#ECEAE4",
+    "base.color.chalk-bright": "#F6F5F0",
+    "base.color.chalk-shade": "#DAD8D1",
+    "base.color.dim": "#4A4B50",
+    "base.color.ghost": "#3A3B40",
+    "base.color.graphite": "#1E1F22",
+    "base.color.green": "#2FD67A",
+    "base.color.high-contrast-ask": "#8CBAFF",
+    "base.color.high-contrast-body": "#F2F0EA",
+    "base.color.high-contrast-caution": "#FFD84A",
+    "base.color.high-contrast-critical": "#FF7A66",
+    "base.color.high-contrast-danger": "#3A0E08",
+    "base.color.high-contrast-night": "#FFCB6B",
+    "base.color.high-contrast-ok": "#5CF0A0",
+    "base.color.high-contrast-select": "#CBA8FF",
+    "base.color.high-contrast-tertiary": "#C4C2BB",
+    "base.color.high-contrast-text-danger": "#FF9C8C",
+    "base.color.ink": "#000000",
+    "base.color.light-ask": "#1450B5",
+    "base.color.light-caution": "#6E5200",
+    "base.color.light-control": "#DCDAD3",
+    "base.color.light-danger": "#F6D9D2",
+    "base.color.light-float": "#FBFAF7",
+    "base.color.light-group": "#E4E2DB",
+    "base.color.light-hover": "#D2D0C8",
+    "base.color.light-line": "#A9A79F",
+    "base.color.light-night": "#7A4F00",
+    "base.color.light-ok": "#0A6236",
+    "base.color.light-panel": "#F6F5F1",
+    "base.color.light-secondary": "#45464B",
+    "base.color.light-select": "#6A2FCC",
+    "base.color.light-tertiary": "#56575C",
+    "base.color.light-text-danger": "#A3260F",
+    "base.color.line": "#2A2B2F",
+    "base.color.muted": "#A4A39D",
+    "base.color.night-ask": "#7E9FD8",
+    "base.color.night-body": "#BFB49D",
+    "base.color.night-caution": "#E8BC3A",
+    "base.color.night-control": "#16130F",
+    "base.color.night-critical": "#E5553C",
+    "base.color.night-disabled": "#463F35",
+    "base.color.night-ground": "#0B0A08",
+    "base.color.night-group": "#100E0B",
+    "base.color.night-hover": "#201C17",
+    "base.color.night-inverse": "#D9CDB4",
+    "base.color.night-line": "#2E2922",
+    "base.color.night-line-subtle": "#1A1712",
+    "base.color.night-ok": "#6FC48A",
+    "base.color.night-panel": "#060504",
+    "base.color.night-secondary": "#968C79",
+    "base.color.night-select": "#B48CE0",
+    "base.color.night-tertiary": "#908775",
+    "base.color.night-text-danger": "#F09080",
+    "base.color.oled-control": "#111113",
+    "base.color.oled-group": "#0A0A0B",
+    "base.color.oled-hover": "#1C1D20",
+    "base.color.panel": "#050506",
+    "base.color.purple": "#A86BFF",
+    "base.color.red": "#F2462E",
+    "base.color.red-deep": "#2A0F0C",
+    "base.color.red-ember": "#4A1A14",
+    "base.color.red-soft": "#FF8A7A",
+    "base.color.rule": "#17181B",
+    "base.color.slate": "#6A6B70",
+    "base.color.smoke": "#8A8B90",
+    "base.color.well": "#0E0E10",
+    "base.color.white": "#FFFFFF",
+    "base.color.yellow": "#F5C518",
+    "base.duration.120": 120,
+    "base.duration.1820": 1820,
+    "base.duration.200": 200,
+    "base.duration.3000": 3000,
+    "base.duration.330": 330,
+    "base.duration.5000": 5000,
+    "base.easing.gear": [
+      0.2,
+      0.9,
+      0.1,
+      1
+    ],
+    "base.font.mono": [
+      "Geist Mono",
+      "ui-monospace",
+      "monospace"
+    ],
+    "base.font.sans": [
+      "Geist",
+      "system-ui",
+      "sans-serif"
+    ],
+    "base.radius.10": 10,
+    "base.radius.12": 12,
+    "base.radius.20": 20,
+    "base.radius.6": 6,
+    "base.radius.8": 8,
+    "base.radius.pill": 999,
+    "base.space.12": 12,
+    "base.space.16": 16,
+    "base.space.24": 24,
+    "base.space.4": 4,
+    "base.space.40": 40,
+    "base.space.72": 72,
+    "base.space.8": 8,
+    "duration.armed": 3000,
+    "duration.content-delay": 120,
+    "duration.content-fade": 200,
+    "duration.hold": 1820,
+    "duration.morph": 330,
+    "duration.undo": 5000,
+    "easing.default": [
+      0.2,
+      0.9,
+      0.1,
+      1
+    ],
+    "elevation.floating": "0px 0px 0px 1px rgba(165, 165, 165, 0.12), -9px 9px 9px -0.5px rgba(0, 0, 0, 0.04), -18px 18px 18px -1.5px rgba(0, 0, 0, 0.08), -37px 37px 37px -3px rgba(0, 0, 0, 0.16), -75px 75px 75px -6px rgba(0, 0, 0, 0.24)",
+    "elevation.none": "",
+    "elevation.overlay": "0px 0px 0px 1px rgba(165, 165, 165, 0.12), -9px 9px 9px -0.5px rgba(0, 0, 0, 0.04), -18px 18px 18px -1.5px rgba(0, 0, 0, 0.08), -37px 37px 37px -3px rgba(0, 0, 0, 0.16), -75px 75px 75px -6px rgba(0, 0, 0, 0.24), -150px 150px 150px -12px rgba(0, 0, 0, 0.48)",
+    "elevation.raised": "0px 0px 0px 1px rgba(165, 165, 165, 0.1), -9px 9px 9px -0.5px rgba(0, 0, 0, 0.04), -18px 18px 18px -1.5px rgba(0, 0, 0, 0.08), -37px 37px 37px -3px rgba(0, 0, 0, 0.16)",
+    "layer.base": 0,
+    "layer.modal": 3000,
+    "layer.osd": 4000,
+    "layer.overlay": 5000,
+    "layer.popover": 1000,
+    "layer.raised": 10,
+    "layer.sticky": 100,
+    "layer.toast": 2000,
+    "radius.card": 20,
+    "radius.control": 10,
+    "radius.control-l": 12,
+    "radius.control-s": 8,
+    "radius.key": 6,
+    "radius.pill": 999,
+    "size.height.default": 32,
+    "size.height.dense": 28,
+    "size.height.field": 36,
+    "size.height.key": 22,
+    "size.height.touch": 44,
+    "size.target.pointer": 28,
+    "size.target.touch": 44,
+    "sound.arm-reset": {
+      "file": "sounds/arm-reset.ogg",
+      "wave": "triangle",
+      "sub-octave": 0.3,
+      "lowpass": "3 x pitch, max 2200 Hz",
+      "attack-ms": 12,
+      "loudness": "-24 LUFS",
+      "notes": [
+        [
+          0,
+          60,
+          262,
+          0
+        ]
+      ],
+      "light": "{signal.caution}"
+    },
+    "sound.arrive": {
+      "file": "sounds/arrive.ogg",
+      "wave": "sine",
+      "sub-octave": 0.3,
+      "lowpass": "3 x pitch, max 2200 Hz",
+      "attack-ms": 12,
+      "loudness": "-24 LUFS",
+      "notes": [
+        [
+          0,
+          90,
+          440,
+          0
+        ],
+        [
+          130,
+          140,
+          587,
+          0
+        ]
+      ],
+      "light": "{signal.ask}"
+    },
+    "sound.critical": {
+      "file": "sounds/critical.ogg",
+      "wave": "triangle",
+      "sub-octave": 0.3,
+      "lowpass": "3 x pitch, max 2200 Hz",
+      "attack-ms": 12,
+      "loudness": "-24 LUFS",
+      "notes": [
+        [
+          0,
+          90,
+          330,
+          0
+        ],
+        [
+          150,
+          90,
+          330,
+          0
+        ],
+        [
+          300,
+          90,
+          330,
+          0
+        ]
+      ],
+      "light": "{signal.critical}"
+    },
+    "sound.finished": {
+      "file": "sounds/finished.ogg",
+      "wave": "sine",
+      "sub-octave": 0.3,
+      "lowpass": "3 x pitch, max 2200 Hz",
+      "attack-ms": 12,
+      "loudness": "-24 LUFS",
+      "notes": [
+        [
+          0,
+          80,
+          392,
+          0
+        ],
+        [
+          110,
+          80,
+          494,
+          0
+        ],
+        [
+          220,
+          160,
+          587,
+          0
+        ]
+      ],
+      "light": "{text.primary}"
+    },
+    "sound.plug-in": {
+      "file": "sounds/plug-in.ogg",
+      "wave": "sine",
+      "sub-octave": 0.3,
+      "lowpass": "3 x pitch, max 2200 Hz",
+      "attack-ms": 12,
+      "loudness": "-24 LUFS",
+      "notes": [
+        [
+          0,
+          70,
+          294,
+          0
+        ],
+        [
+          300,
+          70,
+          370,
+          0
+        ],
+        [
+          600,
+          70,
+          440,
+          0
+        ]
+      ],
+      "light": "{signal.ok}"
+    },
+    "sound.test": {
+      "file": "sounds/test.ogg",
+      "wave": "sine",
+      "sub-octave": 0.3,
+      "lowpass": "3 x pitch, max 2200 Hz",
+      "attack-ms": 12,
+      "loudness": "-24 LUFS",
+      "notes": [
+        [
+          0,
+          120,
+          523,
+          -1
+        ],
+        [
+          200,
+          120,
+          392,
+          1
+        ]
+      ],
+      "light": "{text.tertiary}"
+    },
+    "sound.unlock": {
+      "file": "sounds/unlock.ogg",
+      "wave": "sine",
+      "sub-octave": 0.3,
+      "lowpass": "3 x pitch, max 2200 Hz",
+      "attack-ms": 12,
+      "loudness": "-24 LUFS",
+      "notes": [
+        [
+          0,
+          25,
+          520,
+          0
+        ],
+        [
+          200,
+          25,
+          520,
+          0
+        ],
+        [
+          400,
+          25,
+          520,
+          0
+        ],
+        [
+          600,
+          25,
+          520,
+          0
+        ],
+        [
+          800,
+          25,
+          520,
+          0
+        ]
+      ],
+      "light": "{signal.critical}"
+    },
+    "sound.volume-max": {
+      "file": "sounds/volume-max.ogg",
+      "wave": "sine",
+      "sub-octave": 0.3,
+      "lowpass": "3 x pitch, max 2200 Hz",
+      "attack-ms": 12,
+      "loudness": "-24 LUFS",
+      "notes": [
+        [
+          0,
+          20,
+          392,
+          0
+        ],
+        [
+          70,
+          20,
+          392,
+          0
+        ]
+      ],
+      "light": "{text.tertiary}"
+    },
+    "sound.volume-step": {
+      "file": "sounds/volume-step.ogg",
+      "wave": "sine",
+      "sub-octave": 0.3,
+      "lowpass": "3 x pitch, max 2200 Hz",
+      "attack-ms": 12,
+      "loudness": "-24 LUFS",
+      "notes": [
+        [
+          0,
+          20,
+          440,
+          0
+        ]
+      ],
+      "light": "{text.tertiary}"
+    },
+    "space.chip": 4,
+    "space.controls": 12,
+    "space.group": 24,
+    "space.icon-label": 8,
+    "space.page": 72,
+    "space.panel": 16,
+    "space.section": 40,
+    "type.body.pointer": {
+      "fontFamily": [
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": 13,
+      "fontWeight": 400,
+      "lineHeight": 1.5,
+      "letterSpacing": 0
+    },
+    "type.body.touch": {
+      "fontFamily": [
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": 15,
+      "fontWeight": 400,
+      "lineHeight": 1.5,
+      "letterSpacing": 0
+    },
+    "type.caption.pointer": {
+      "fontFamily": [
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": 12,
+      "fontWeight": 400,
+      "lineHeight": 1.45,
+      "letterSpacing": 0
+    },
+    "type.caption.touch": {
+      "fontFamily": [
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": 14,
+      "fontWeight": 400,
+      "lineHeight": 1.45,
+      "letterSpacing": 0
+    },
+    "type.display-l.pointer": {
+      "fontFamily": [
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": 96,
+      "fontWeight": 300,
+      "lineHeight": 0.9,
+      "letterSpacing": -0.04
+    },
+    "type.display-l.touch": {
+      "fontFamily": [
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": 96,
+      "fontWeight": 300,
+      "lineHeight": 0.9,
+      "letterSpacing": -0.04
+    },
+    "type.display-m.pointer": {
+      "fontFamily": [
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": 56,
+      "fontWeight": 300,
+      "lineHeight": 1.0,
+      "letterSpacing": -0.04
+    },
+    "type.display-m.touch": {
+      "fontFamily": [
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": 56,
+      "fontWeight": 300,
+      "lineHeight": 1.0,
+      "letterSpacing": -0.04
+    },
+    "type.display-s.pointer": {
+      "fontFamily": [
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": 32,
+      "fontWeight": 300,
+      "lineHeight": 1.05,
+      "letterSpacing": -0.03
+    },
+    "type.display-s.touch": {
+      "fontFamily": [
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": 32,
+      "fontWeight": 300,
+      "lineHeight": 1.05,
+      "letterSpacing": -0.03
+    },
+    "type.label.pointer": {
+      "fontFamily": [
+        "Geist Mono",
+        "ui-monospace",
+        "monospace"
+      ],
+      "fontSize": 11,
+      "fontWeight": 400,
+      "lineHeight": 1.4,
+      "letterSpacing": 0.08
+    },
+    "type.label.touch": {
+      "fontFamily": [
+        "Geist Mono",
+        "ui-monospace",
+        "monospace"
+      ],
+      "fontSize": 11,
+      "fontWeight": 400,
+      "lineHeight": 1.4,
+      "letterSpacing": 0.08
+    },
+    "type.section.pointer": {
+      "fontFamily": [
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": 18,
+      "fontWeight": 500,
+      "lineHeight": 1.25,
+      "letterSpacing": -0.02
+    },
+    "type.section.touch": {
+      "fontFamily": [
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": 22,
+      "fontWeight": 500,
+      "lineHeight": 1.25,
+      "letterSpacing": -0.02
+    },
+    "type.title.pointer": {
+      "fontFamily": [
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": 14,
+      "fontWeight": 500,
+      "lineHeight": 1.35,
+      "letterSpacing": -0.01
+    },
+    "type.title.touch": {
+      "fontFamily": [
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": 16,
+      "fontWeight": 500,
+      "lineHeight": 1.35,
+      "letterSpacing": -0.01
+    }
+  },
+  "themes": {
+    "dark": {
+      "bg.control": "#141416",
+      "bg.danger": "#2A0F0C",
+      "bg.float": "#000000",
+      "bg.ground": "#0B0B0C",
+      "bg.group": "#0E0E10",
+      "bg.hover": "#1E1F22",
+      "bg.inverse": "#ECEAE4",
+      "bg.panel": "#050506",
+      "button.primary.bg": "#ECEAE4",
+      "button.primary.text": "#0B0B0C",
+      "button.secondary.bg": "#141416",
+      "button.secondary.text": "#ECEAE4",
+      "danger.fill": "#4A1A14",
+      "data.1": "#ECEAE4",
+      "data.2": "#A4A39D",
+      "data.3": "#6A6B70",
+      "focus.ring": "#A86BFF",
+      "key.bg": "#141416",
+      "key.inverse-bg": "#DAD8D1",
+      "line.default": "#2A2B2F",
+      "line.hairline": "rgba(236, 234, 228, 0.12)",
+      "line.subtle": "#17181B",
+      "signal.ask": "#3D8BFF",
+      "signal.caution": "#F5C518",
+      "signal.critical": "#F2462E",
+      "signal.night": "#F2B84B",
+      "signal.ok": "#2FD67A",
+      "signal.select": "#A86BFF",
+      "text.body": "#CFCDC6",
+      "text.danger": "#FF8A7A",
+      "text.disabled": "#4A4B50",
+      "text.inverse": "#0B0B0C",
+      "text.primary": "#ECEAE4",
+      "text.secondary": "#A4A39D",
+      "text.tertiary": "#8A8B90"
+    },
+    "light": {
+      "bg.control": "#DCDAD3",
+      "bg.danger": "#F6D9D2",
+      "bg.float": "#FBFAF7",
+      "bg.ground": "#ECEAE4",
+      "bg.group": "#E4E2DB",
+      "bg.hover": "#D2D0C8",
+      "bg.inverse": "#0B0B0C",
+      "bg.panel": "#F6F5F1",
+      "button.primary.bg": "#0B0B0C",
+      "button.primary.text": "#ECEAE4",
+      "button.secondary.bg": "#DCDAD3",
+      "button.secondary.text": "#0B0B0C",
+      "danger.fill": "#4A1A14",
+      "data.1": "#ECEAE4",
+      "data.2": "#A4A39D",
+      "data.3": "#6A6B70",
+      "focus.ring": "#6A2FCC",
+      "key.bg": "#DCDAD3",
+      "key.inverse-bg": "#DAD8D1",
+      "line.default": "#A9A79F",
+      "line.hairline": "rgba(11, 11, 12, 0.12)",
+      "line.subtle": "#D2D0C8",
+      "signal.ask": "#1450B5",
+      "signal.caution": "#6E5200",
+      "signal.critical": "#A3260F",
+      "signal.night": "#7A4F00",
+      "signal.ok": "#0A6236",
+      "signal.select": "#6A2FCC",
+      "text.body": "#2A2B2F",
+      "text.danger": "#A3260F",
+      "text.disabled": "#A4A39D",
+      "text.inverse": "#ECEAE4",
+      "text.primary": "#0B0B0C",
+      "text.secondary": "#45464B",
+      "text.tertiary": "#56575C"
+    },
+    "high-contrast": {
+      "bg.control": "#141416",
+      "bg.danger": "#3A0E08",
+      "bg.float": "#000000",
+      "bg.ground": "#000000",
+      "bg.group": "#0B0B0C",
+      "bg.hover": "#2A2B2F",
+      "bg.inverse": "#FFFFFF",
+      "bg.panel": "#000000",
+      "button.primary.bg": "#FFFFFF",
+      "button.primary.text": "#000000",
+      "button.secondary.bg": "#141416",
+      "button.secondary.text": "#FFFFFF",
+      "danger.fill": "#4A1A14",
+      "data.1": "#ECEAE4",
+      "data.2": "#A4A39D",
+      "data.3": "#6A6B70",
+      "focus.ring": "#CBA8FF",
+      "key.bg": "#141416",
+      "key.inverse-bg": "#DAD8D1",
+      "line.default": "#8A8B90",
+      "line.hairline": "#8A8B90",
+      "line.subtle": "#6A6B70",
+      "signal.ask": "#8CBAFF",
+      "signal.caution": "#FFD84A",
+      "signal.critical": "#FF7A66",
+      "signal.night": "#FFCB6B",
+      "signal.ok": "#5CF0A0",
+      "signal.select": "#CBA8FF",
+      "text.body": "#F2F0EA",
+      "text.danger": "#FF9C8C",
+      "text.disabled": "#8A8B90",
+      "text.inverse": "#000000",
+      "text.primary": "#FFFFFF",
+      "text.secondary": "#DAD8D1",
+      "text.tertiary": "#C4C2BB"
+    },
+    "night": {
+      "bg.control": "#16130F",
+      "bg.danger": "#2A0F0C",
+      "bg.float": "#000000",
+      "bg.ground": "#0B0A08",
+      "bg.group": "#100E0B",
+      "bg.hover": "#201C17",
+      "bg.inverse": "#D9CDB4",
+      "bg.panel": "#060504",
+      "button.primary.bg": "#D9CDB4",
+      "button.primary.text": "#0B0A08",
+      "button.secondary.bg": "#16130F",
+      "button.secondary.text": "#D9CDB4",
+      "danger.fill": "#4A1A14",
+      "data.1": "#ECEAE4",
+      "data.2": "#A4A39D",
+      "data.3": "#6A6B70",
+      "focus.ring": "#B48CE0",
+      "key.bg": "#16130F",
+      "key.inverse-bg": "#DAD8D1",
+      "line.default": "#2E2922",
+      "line.hairline": "rgba(217, 205, 180, 0.1)",
+      "line.subtle": "#1A1712",
+      "signal.ask": "#7E9FD8",
+      "signal.caution": "#E8BC3A",
+      "signal.critical": "#E5553C",
+      "signal.night": "#F2B84B",
+      "signal.ok": "#6FC48A",
+      "signal.select": "#B48CE0",
+      "text.body": "#BFB49D",
+      "text.danger": "#F09080",
+      "text.disabled": "#463F35",
+      "text.inverse": "#0B0A08",
+      "text.primary": "#D9CDB4",
+      "text.secondary": "#968C79",
+      "text.tertiary": "#908775"
+    },
+    "oled": {
+      "bg.control": "#111113",
+      "bg.danger": "#2A0F0C",
+      "bg.float": "#000000",
+      "bg.ground": "#000000",
+      "bg.group": "#0A0A0B",
+      "bg.hover": "#1C1D20",
+      "bg.inverse": "#ECEAE4",
+      "bg.panel": "#000000",
+      "button.primary.bg": "#ECEAE4",
+      "button.primary.text": "#000000",
+      "button.secondary.bg": "#111113",
+      "button.secondary.text": "#ECEAE4",
+      "danger.fill": "#4A1A14",
+      "data.1": "#ECEAE4",
+      "data.2": "#A4A39D",
+      "data.3": "#6A6B70",
+      "focus.ring": "#A86BFF",
+      "key.bg": "#111113",
+      "key.inverse-bg": "#DAD8D1",
+      "line.default": "#2A2B2F",
+      "line.hairline": "rgba(236, 234, 228, 0.14)",
+      "line.subtle": "#141416",
+      "signal.ask": "#3D8BFF",
+      "signal.caution": "#F5C518",
+      "signal.critical": "#F2462E",
+      "signal.night": "#F2B84B",
+      "signal.ok": "#2FD67A",
+      "signal.select": "#A86BFF",
+      "text.body": "#CFCDC6",
+      "text.danger": "#FF8A7A",
+      "text.disabled": "#4A4B50",
+      "text.inverse": "#000000",
+      "text.primary": "#ECEAE4",
+      "text.secondary": "#A4A39D",
+      "text.tertiary": "#8A8B90"
+    }
+  }
+}
