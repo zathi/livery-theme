@@ -23,6 +23,40 @@ App themes built on [livery](https://github.com/zathi/livery). Five variants, on
 | niri | `themes/niri/livery-<variant>.kdl` | niri 25.11+: copy to `~/.config/niri/` and add `include "livery-dark.kdl"` at the end of `config.kdl`. Older niri: paste the blocks |
 | Hyprland | `themes/hyprland/livery-<variant>.lua` (0.55+) or `.conf` (older) | copy to `~/.config/hypr/`, then `require("livery-dark")` in `hyprland.lua`, or `source = ~/.config/hypr/livery-dark.conf` |
 
+## Nix (home-manager)
+
+```nix
+# flake.nix
+inputs.livery-theme.url = "github:zathi/livery-theme";
+
+# in your home-manager modules
+imports = [ inputs.livery-theme.homeModules.default ];
+
+livery = {
+  enable = true;
+  variant = "dark";    # dark, light, high-contrast, night, oled
+  syntax = "muted";    # muted or quiet, for zed, vs code, neovim and bat
+  # every app follows livery.enable; switch one off with e.g.
+  # gtk.enable = false;
+};
+```
+
+What it does per app:
+
+| App | How |
+|---|---|
+| Zed, Ghostty, btop | theme file in place, and the theme is selected when `programs.<app>` is used |
+| VS Code | the extension is added to `programs.vscode.profiles.default` and selected |
+| Neovim | a plugin is added to `programs.neovim.plugins` with `colorscheme` |
+| bat | `programs.bat.themes`, selected |
+| delta | gitconfig included through `programs.git.includes` |
+| fzf | colours added to `programs.fzf.defaultOptions` |
+| GTK | writes `gtk-3.0/gtk.css` and `gtk-4.0/gtk.css`, and sets the dark or light preference |
+| Luciole, Discord (Vesktop and Vencord) | the file in its config folder |
+| niri, Hyprland | `~/.config/niri/livery.kdl` and `~/.config/hypr/livery.lua` (+ `.conf`). Add the `include` or `require` line yourself |
+
+Firefox themes are not installed by the module, because Firefox wants signed add-ons.
+
 ## How colour works here
 
 livery's rule is that colour is a flag: red critical, yellow caution, green ok, blue information, purple selection and focus. The themes keep it.
