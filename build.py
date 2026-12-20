@@ -1031,6 +1031,79 @@ def build_hyprland(ps):
         write(f"hyprland/livery-{v}.conf", "\n".join(conf) + "\n")
 
 
+# steam (millennium) -------------------------------------------------------
+# hand-written css and js live in templates/steam; build.py writes the token
+# files (one per variant), the fonts sheet and skin.json, then copies the rest.
+
+import base64
+import shutil
+
+
+def steam_shared_tokens():
+    css = (ROOT / "palette" / "livery.css").read_text()
+    m = re.search(r":root\s*\{(.*?)\n\}", css, re.S)
+    return [l.strip() for l in m.group(1).splitlines() if l.strip().startswith("--livery-")]
+
+
+def steam_tokens(p, shared):
+    lines = [f"/* {HEADER.format(v=p['variant'], app='steam')} */", ":root:root {"]
+    lines += [f"    {l}" for l in shared]
+    for k, v in TOKENS["themes"][p["variant"]].items():
+        lines.append(f"    --livery-{k.replace('.', '-')}: {v};")
+    extra = {
+        "selection": p["selection"],
+        "ansi-cyan": p["derived.cyan"],
+        "scheme": "light" if p["is_light"] else "dark",
+        "scrim": "rgba(0, 0, 0, 0.6)" if not p["is_light"] else "rgba(11, 11, 12, 0.32)",
+        "lift": "rgba(236, 234, 228, 0.06)" if not p["is_light"] else "rgba(11, 11, 12, 0.05)",
+        "lift-strong": "rgba(236, 234, 228, 0.1)" if not p["is_light"] else "rgba(11, 11, 12, 0.09)",
+    }
+    if p["variant"] in ("dark", "night"):
+        # white specks only, 16%, so the asphalt stays dark (alpha = 3.2 R - 1.9)
+        svg = ("<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'>"
+               "<filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/>"
+               "<feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  .512 0 0 0 -.304'/></filter>"
+               "<rect width='100%' height='100%' filter='url(%23g)'/></svg>")
+        extra["grain-image"] = f'url("data:image/svg+xml,{svg}")'
+
+    for k, v in extra.items():
+        lines.append(f"    --livery-steam-{k}: {v};")
+    lines.append(f"    color-scheme: {extra['scheme']};")
+    lines.append("}")
+    return "\n".join(lines) + "\n"
+
+
+def steam_fonts():
+    fonts = ROOT / "templates" / "steam" / "fonts"
+    faces = [("Geist", 300, "Geist-Light.woff2"), ("Geist", 400, "Geist-Regular.woff2"),
+             ("Geist", 500, "Geist-Medium.woff2"), ("Geist", 600, "Geist-Medium.woff2"),
+             ("Geist Mono", 400, "GeistMono-Regular.woff2")]
+    out = ["/* Geist and Geist Mono, SIL Open Font License 1.1 (fonts/OFL.txt). generated */"]
+    for fam, w, f in faces:
+        data = base64.b64encode((fonts / f).read_bytes()).decode()
+        out.append(f'@font-face {{ font-family: "{fam}"; font-weight: {w}; font-style: normal; '
+                   f'font-display: swap; src: url(data:font/woff2;base64,{data}) format("woff2"); }}')
+    return "\n".join(out) + "\n"
+
+
+def build_steam(ps):
+    src = ROOT / "templates" / "steam"
+    dst = OUT / "steam"
+    if dst.exists():
+        shutil.rmtree(dst)
+    shutil.copytree(src, dst, ignore=shutil.ignore_patterns("skin.base.json", "*.woff2"))
+    shared = steam_shared_tokens()
+    for p in ps:
+        write(f"steam/variants/{p['variant']}.css", steam_tokens(p, shared))
+    write("steam/fonts.css", steam_fonts())
+    skin = json.loads((src / "skin.base.json").read_text())
+    skin["Conditions"]["Variant"]["values"] = {
+        TITLE[p["variant"]]: {"TargetCss": {"affects": [".*"], "src": f"variants/{p['variant']}.css"}}
+        for p in ps
+    }
+    write("steam/skin.json", json.dumps(skin, indent=4) + "\n")
+
+
 # report -----------------------------------------------------------------
 
 def report(ps):
@@ -1058,6 +1131,7 @@ def main():
     build_firefox(ps)
     build_niri(ps)
     build_hyprland(ps)
+    build_steam(ps)
     (ROOT / "palette" / "contrast.md").write_text("# contrast on bg.ground (WCAG)\n\n" + report(ps) + "\n")
     print(report(ps))
 

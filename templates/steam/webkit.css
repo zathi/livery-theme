@@ -1,0 +1,162 @@
+/* livery for steam: store and community pages. Valve's newer pages already
+   follow the ramps in base.css; this file covers the older store markup. */
+
+/* ---- Ground and frame ---- */
+
+html, body,
+body.v6, body.v7,
+.responsive_page_frame, .responsive_page_content, .responsive_page_template_content,
+.page_content_ctn, .home_page_body_ctn, .game_page_background,
+.apphub_background, .profile_page, .pagecontent {
+    background-color: var(--livery-bg-ground) !important;
+    background-image: var(--livery-steam-grain, none) !important;
+    color: var(--livery-text-body) !important;
+}
+
+#global_header, .responsive_header, #store_header, #footer, #footer_spacer, .home_page_gutter,
+.store_nav_bg, #store_nav_area .store_nav_bg {
+    background: var(--livery-bg-panel) !important;
+    border-color: var(--livery-line-subtle) !important;
+    box-shadow: none !important;
+}
+
+#footer { border-top: 1px solid var(--livery-line-subtle) !important; color: var(--livery-text-tertiary) !important; }
+
+#global_header .menuitem { color: var(--livery-text-tertiary) !important; }
+#global_header .menuitem:hover, #global_header .menuitem.active { color: var(--livery-text-primary) !important; }
+
+#store_nav_area .tab, #store_nav_area .store_nav .tab > span { color: var(--livery-text-body) !important; background: transparent !important; }
+#store_nav_area .tab:hover { background: var(--livery-bg-hover) !important; }
+
+/* ---- Type ---- */
+
+h1, h2, .pageheader, .apphub_AppName, .game_title_area .apphub_AppName {
+    color: var(--livery-text-primary) !important;
+    font-weight: 500 !important;
+}
+
+h2, .home_page_content h2, .page_content h2 { color: var(--livery-text-secondary) !important; }
+
+a, .linkbar, .whiteLink { color: var(--livery-text-body); }
+a:hover { color: var(--livery-text-primary); }
+
+/* ---- Buttons ---- */
+
+/* the main action (buy, add to cart, install, play) is chalk */
+:is(.btn_green_steamui, .btn_green_white_innerfade, .btn_addtocart, .btn_install, .btnv6_green_white_innerfade) {
+    background: var(--livery-button-primary-bg) !important;
+    color: var(--livery-button-primary-text) !important;
+    border-radius: var(--livery-radius-control) !important;
+    border: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+:is(.btn_green_steamui, .btn_green_white_innerfade, .btn_addtocart, .btnv6_green_white_innerfade) > span {
+    background: transparent !important;
+    color: inherit !important;
+    text-shadow: none !important;
+}
+
+:is(.btn_green_steamui, .btn_green_white_innerfade, .btnv6_green_white_innerfade):hover { background: var(--livery-key-inverse-bg) !important; }
+
+/* everything else is secondary: carbon and a hairline */
+:is(.btn_blue_steamui, .btnv6_blue_hoverfade, .btnv6_blue_blue_innerfade, .btn_grey_steamui, .btn_grey_white_innerfade,
+    .btnv6_grey_black, .btnv6_lightblue_blue, .btn_darkblue_white_innerfade, .btnv6_white_transparent, .btn_profile_action) {
+    background: var(--livery-button-secondary-bg) !important;
+    color: var(--livery-button-secondary-text) !important;
+    border: 1px solid var(--livery-line-default) !important;
+    border-radius: var(--livery-radius-control) !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+:is(.btn_blue_steamui, .btnv6_blue_hoverfade, .btnv6_blue_blue_innerfade, .btn_grey_steamui, .btn_grey_white_innerfade,
+    .btnv6_grey_black, .btnv6_lightblue_blue, .btn_darkblue_white_innerfade, .btnv6_white_transparent, .btn_profile_action) > span {
+    background: transparent !important;
+    color: inherit !important;
+}
+
+:is(.btn_blue_steamui, .btnv6_blue_hoverfade, .btn_grey_steamui, .btnv6_grey_black, .btnv6_white_transparent):hover {
+    background: var(--livery-bg-hover) !important;
+}
+
+/* ---- Prices: a discount is good news, so it is green. the old price stays quiet ---- */
+
+.discount_block, .discount_prices, .game_purchase_price, .price { background: transparent !important; }
+
+.discount_pct, .bundle_base_discount {
+    background: transparent !important;
+    color: var(--livery-signal-ok) !important;
+    box-shadow: inset 0 0 0 1.5px var(--livery-signal-ok) !important;
+    border-radius: var(--livery-radius-key) !important;
+    font-family: "Geist Mono", ui-monospace, monospace !important;
+}
+
+.discount_original_price { color: var(--livery-text-tertiary) !important; }
+.discount_final_price, .game_purchase_price, .price { color: var(--livery-text-primary) !important; font-family: "Geist Mono", ui-monospace, monospace !important; }
+
+/* ---- Cards and panels ---- */
+
+:is(.game_area_purchase_game, .game_area_purchase_game_wrapper .game_area_purchase_game, .block, .block_content,
+    .game_meta_data .block, .glance_ctn, .review_box, .apphub_Card, .profile_customization, .showcase_content_bg,
+    .friendBlock, .workshopItem, .market_listing_row, .tab_item, .store_main_capsule, .home_area_spotlight) {
+    background: var(--livery-bg-group) !important;
+    border: 1px solid var(--livery-line-subtle) !important;
+    border-radius: var(--livery-radius-control-l) !important;
+    box-shadow: none !important;
+}
+
+:is(.tab_item, .friendBlock, .market_listing_row):hover { background: var(--livery-bg-control) !important; }
+
+.game_purchase_action, .game_purchase_action_bg {
+    background: var(--livery-bg-control) !important;
+    border-radius: var(--livery-radius-control) !important;
+}
+
+/* ---- Fields ---- */
+
+input[type="text"], input[type="search"], input[type="password"], textarea, select, .searchbox, #store_nav_search_term {
+    background: var(--livery-bg-control) !important;
+    color: var(--livery-text-primary) !important;
+    border: 1px solid var(--livery-line-default) !important;
+    border-radius: var(--livery-radius-control-s) !important;
+    box-shadow: none !important;
+}
+
+input:focus, textarea:focus, select:focus { border-color: var(--livery-signal-select) !important; outline: none !important; }
+
+/* ---- Tags, labels, reviews ---- */
+
+.app_tag, .tag, .game_area_details_specs_ctn {
+    background: var(--livery-bg-control) !important;
+    color: var(--livery-text-secondary) !important;
+    border-radius: var(--livery-radius-pill) !important;
+    box-shadow: none !important;
+}
+
+/* review scores are flags: positive green, mixed yellow, negative red */
+.game_review_summary.positive { color: var(--livery-signal-ok) !important; }
+.game_review_summary.mixed { color: var(--livery-signal-caution) !important; }
+.game_review_summary.negative { color: var(--livery-text-danger) !important; }
+
+/* ---- Profile ---- */
+
+.profile_header_bg_texture, .profile_header { background: var(--livery-bg-panel) !important; }
+.persona_name, .actual_persona_name { color: var(--livery-text-primary) !important; }
+.profile_in_game_header, .friend_status_in-game { color: var(--livery-signal-ok) !important; }
+.profile_header_summary .online, .friend_status_online { color: var(--livery-signal-ask) !important; }
+.profile_header_summary .offline, .friend_status_offline { color: var(--livery-text-tertiary) !important; }
+
+/* ---- Menus and popups ---- */
+
+.popup_block_new, .popup_body, .popup_menu, #global_action_menu .popup_body, .newmodal_content_border, .newmodal {
+    background: var(--livery-bg-float) !important;
+    border: 1px solid var(--livery-line-default) !important;
+    border-radius: var(--livery-radius-control-l) !important;
+    box-shadow: var(--livery-elevation-floating) !important;
+}
+
+.popup_menu_item:hover, .popup_body .popup_menu_item:hover { background: var(--livery-bg-hover) !important; color: var(--livery-text-primary) !important; }
+
+.newmodal_background { background: var(--livery-steam-scrim) !important; opacity: 1 !important; }

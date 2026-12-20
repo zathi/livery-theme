@@ -1,0 +1,510 @@
+/* livery for steam: the client windows (main window, menus, dialogs, friends,
+   chat, notifications, sign-in). Steam's React UI keeps readable class names
+   next to hashed ones; only the readable ones are used here.
+
+   the rules of livery, as they show up here:
+   - asphalt ground, panels darker, floats on ink with a hairline
+   - colour is a flag: red critical, yellow caution, green ok, blue info,
+     purple selection and focus. no signal, no colour
+   - light is state: a lit ring means active, busy or alert
+   - the main action is neutral chalk */
+
+/* ---- Shared parts ---- */
+
+:root {
+    --livery-steam-ring: 0 0 0 1.5px var(--livery-line-default);
+    --livery-steam-ease: var(--livery-easing-default);
+    --livery-steam-quick: 120ms;
+    --livery-steam-morph: var(--livery-duration-morph);
+}
+
+/* lit = 1.5 px ring in the signal colour plus a soft glow outward.
+   nothing fills the part, the icon and text still say the state */
+:root {
+    --livery-steam-lit-ok: 0 0 0 1.5px var(--livery-signal-ok), 0 0 14px color-mix(in srgb, var(--livery-signal-ok) 35%, transparent);
+    --livery-steam-lit-ask: 0 0 0 1.5px var(--livery-signal-ask), 0 0 14px color-mix(in srgb, var(--livery-signal-ask) 35%, transparent);
+    --livery-steam-lit-caution: 0 0 0 1.5px var(--livery-signal-caution), 0 0 14px color-mix(in srgb, var(--livery-signal-caution) 30%, transparent);
+    --livery-steam-lit-critical: 0 0 0 1.5px var(--livery-signal-critical), 0 0 14px color-mix(in srgb, var(--livery-signal-critical) 35%, transparent);
+}
+
+/* ---- Window frame ---- */
+
+:is(.TitleBar, .TopBar, .SuperNav, .BottomBar, .BottomBarContainer, .URLBar, .URLBarReplacement) {
+    background: var(--livery-bg-panel) !important;
+    border-color: var(--livery-line-subtle) !important;
+    box-shadow: none !important;
+}
+
+.TopBar { border-bottom: 1px solid var(--livery-line-subtle) !important; }
+.BottomBar { border-top: 1px solid var(--livery-line-subtle) !important; }
+
+/* top nav: store, library, community, profile. the current one gets the purple point */
+.SuperNavMenu .MenuButton {
+    color: var(--livery-text-tertiary) !important;
+    font-weight: 500 !important;
+    transition: color var(--livery-steam-quick) linear;
+}
+
+.SuperNavMenu .MenuButton:hover { color: var(--livery-text-primary) !important; }
+
+.SuperNavMenu .MenuButton.Selected {
+    color: var(--livery-text-primary) !important;
+    text-shadow: none !important;
+    position: relative;
+}
+
+.SuperNavMenu .MenuButton.Selected::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 2px;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    border-radius: 50%;
+    background: var(--livery-signal-select);
+}
+
+.title-area-highlight, .singleWindowFocusBar { background: var(--livery-line-subtle) !important; }
+
+/* ---- Library: the game list on the left ---- */
+
+:is(.LeftListSizableContainer, .GameListHomeAndSearch, .ViewFiltersBar) {
+    background: var(--livery-bg-panel) !important;
+}
+
+.LeftListSizableContainer { border-right: 1px solid var(--livery-line-subtle) !important; }
+
+.SearchBar, .SearchInput {
+    background: var(--livery-bg-control) !important;
+    border: 1px solid var(--livery-line-default) !important;
+    border-radius: var(--livery-radius-control-s) !important;
+    color: var(--livery-text-primary) !important;
+}
+
+.SearchBar:focus-within { border-color: var(--livery-signal-select) !important; }
+
+.GameListEntryContainer, .SectionHeaderContent, .HomeBox {
+    color: var(--livery-text-body) !important;
+    border-radius: var(--livery-radius-control-s) !important;
+}
+
+.GameListEntryContainer:hover, .HomeBox:hover { background: var(--livery-bg-hover) !important; }
+
+/* selected = hover ground plus a purple point, no fill colour */
+.GameListEntryContainer.Selected,
+.HomeBox.Selected {
+    background: var(--livery-bg-hover) !important;
+    color: var(--livery-text-primary) !important;
+    box-shadow: inset 3px 0 0 var(--livery-signal-select) !important;
+}
+
+.SectionName, .SectionCount, .CollectionButton, .CollectionsButton {
+    color: var(--livery-text-tertiary) !important;
+}
+
+.SectionName { font-family: "Geist Mono", ui-monospace, monospace !important; font-size: 11px !important; }
+
+.LibraryWindowDivider, .SectionRule { background: var(--livery-line-subtle) !important; border-color: var(--livery-line-subtle) !important; }
+
+/* ---- Library: home and game page ---- */
+
+:is(.AppDetailsMain, .LibraryHome) {
+    background-color: var(--livery-bg-ground) !important;
+    background-image: var(--livery-steam-grain, none) !important;
+}
+
+.AppDetailsMain .PlayBar,
+.AppDetailsMain .StickyHeader {
+    background: color-mix(in srgb, var(--livery-bg-panel) 92%, transparent) !important;
+    border-bottom: 1px solid var(--livery-line-subtle) !important;
+    backdrop-filter: blur(16px);
+}
+
+/* Play is the main action: chalk, never green */
+.AppDetailsMain .PlayBar :is(.Green, .Blue) .PlayButton,
+.AppDetailsMain .PlayButton,
+.DownloadsPage .PlayButton {
+    background: var(--livery-button-primary-bg) !important;
+    color: var(--livery-button-primary-text) !important;
+    border: none !important;
+    border-radius: var(--livery-radius-control) !important;
+    box-shadow: none !important;
+    font-weight: 500 !important;
+    transition: box-shadow var(--livery-steam-morph) var(--livery-steam-ease),
+        background-color var(--livery-steam-quick) linear;
+}
+
+.AppDetailsMain .PlayButton :is(.ButtonText, svg, path) {
+    color: var(--livery-button-primary-text) !important;
+    fill: currentColor !important;
+}
+
+.AppDetailsMain .PlayButton:hover,
+.DownloadsPage .PlayButton:hover {
+    background: var(--livery-key-inverse-bg) !important;
+}
+
+/* light is state: while the game runs, the button lights green */
+html[data-livery-running] .AppDetailsMain .PlayBar .PlayButton {
+    background: var(--livery-bg-control) !important;
+    color: var(--livery-text-primary) !important;
+    box-shadow: var(--livery-steam-lit-ok) !important;
+}
+
+html[data-livery-running] .AppDetailsMain .PlayBar .PlayButton :is(.ButtonText, svg, path) {
+    color: var(--livery-text-primary) !important;
+}
+
+.AppDetailsMain .PlayButton:is(:disabled, .Disabled) {
+    background: var(--livery-bg-control) !important;
+    color: var(--livery-text-disabled) !important;
+}
+
+.AppDetailsMain :is(.AppDetailsSection, .Panel, .GamePlaySummaryContainer, .AchievementsOverlayContainer, .CommunityItem, .PartnerEventFeatured, .ReviewContainer) {
+    background: var(--livery-bg-group) !important;
+    border: 1px solid var(--livery-line-subtle) !important;
+    border-radius: var(--livery-radius-card) !important;
+    box-shadow: none !important;
+}
+
+.AppDetailsMain :is(.SectionHeader, .SummaryHeading, .SectionTitle) {
+    color: var(--livery-text-secondary) !important;
+    font-weight: 500 !important;
+}
+
+.AppDetailsMain .RightControls :is(button, .DialogButton, .MenuButton) {
+    background: var(--livery-bg-control) !important;
+    color: var(--livery-text-body) !important;
+    border-radius: var(--livery-radius-control) !important;
+}
+
+.AppActivityDay { border-color: var(--livery-line-subtle) !important; }
+
+/* ---- Buttons ---- */
+
+/* secondary: carbon with a hairline. hover lifts the ground, never colours it */
+.DialogButton,
+button.DialogButton,
+.SettingsDialogFatButton {
+    background: var(--livery-button-secondary-bg) !important;
+    color: var(--livery-button-secondary-text) !important;
+    border: 1px solid var(--livery-line-default) !important;
+    border-radius: var(--livery-radius-control) !important;
+    box-shadow: none !important;
+    min-height: var(--livery-size-height-default);
+    font-weight: 500 !important;
+    transition: background-color var(--livery-steam-quick) linear, color var(--livery-steam-quick) linear;
+}
+
+.DialogButton:hover:not(:disabled, .Disabled) { background: var(--livery-bg-hover) !important; }
+
+/* primary: chalk on asphalt */
+.DialogButton.Primary,
+.DialogButton:is([type="submit"]) {
+    background: var(--livery-button-primary-bg) !important;
+    color: var(--livery-button-primary-text) !important;
+    border-color: transparent !important;
+}
+
+.DialogButton.Primary:hover:not(:disabled, .Disabled) { background: var(--livery-key-inverse-bg) !important; }
+
+.DialogButton:is(:disabled, .Disabled) {
+    background: var(--livery-bg-group) !important;
+    color: var(--livery-text-disabled) !important;
+    border-color: var(--livery-line-subtle) !important;
+}
+
+/* danger: a deep red fill with light text, only where something is destroyed */
+.DialogButton:is(.Danger, .Destructive, .livery-danger) {
+    background: var(--livery-danger-fill) !important;
+    color: var(--livery-text-primary) !important;
+    border-color: color-mix(in srgb, var(--livery-signal-critical) 40%, transparent) !important;
+}
+
+/* ---- Fields ---- */
+
+:is(.DialogInput, .DialogTextInputBase, .DialogDropDown, input[type="text"], input[type="search"], input[type="password"], textarea, .chatEntry textarea) {
+    background: var(--livery-bg-control) !important;
+    color: var(--livery-text-primary) !important;
+    border: 1px solid var(--livery-line-default) !important;
+    border-radius: var(--livery-radius-control-s) !important;
+    box-shadow: none !important;
+    caret-color: var(--livery-signal-select);
+}
+
+:is(.DialogInput, .DialogTextInputBase, .DialogDropDown, textarea, input):focus {
+    border-color: var(--livery-signal-select) !important;
+    outline: none !important;
+}
+
+:is(.DialogInput, .DialogTextInputBase)::placeholder { color: var(--livery-text-tertiary) !important; }
+
+/* errors are yellow while you fix them, like livery's forms */
+:is(.DialogInput, .DialogTextInputBase)[aria-invalid="true"] { border-color: var(--livery-signal-caution) !important; }
+
+.FieldLabel, .DialogLabel { color: var(--livery-text-secondary) !important; font-weight: 500 !important; }
+.FieldDescription, .DialogBodyText { color: var(--livery-text-tertiary) !important; }
+
+/* ---- Toggle: a key in a slot ---- */
+
+.ToggleRail, .ToggleSwitch .ToggleRail {
+    background: var(--livery-key-bg) !important;
+    border: 1px solid var(--livery-line-default) !important;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4) !important;
+}
+
+.ToggleSwitch, .ToggleSwitch .ToggleSwitch {
+    background: var(--livery-text-disabled) !important;
+    box-shadow: none !important;
+    transition: transform var(--livery-steam-morph) var(--livery-steam-ease), background-color var(--livery-steam-quick) linear !important;
+}
+
+:is(.Toggle.On, .On) .ToggleSwitch,
+.Toggle.On .ToggleSwitch {
+    background: var(--livery-bg-inverse) !important;
+}
+
+:is(.Toggle.On, .On) > .ToggleRail { border-color: var(--livery-text-tertiary) !important; }
+
+/* ---- Checkbox and radio ---- */
+
+.DialogCheckbox {
+    background: var(--livery-bg-control) !important;
+    border: 1px solid var(--livery-line-default) !important;
+    border-radius: 4px !important;
+}
+
+.DialogCheckbox.Active, .DialogCheckbox[aria-checked="true"] {
+    background: var(--livery-bg-inverse) !important;
+    border-color: var(--livery-bg-inverse) !important;
+}
+
+.DialogCheckbox :is(svg, path) { color: var(--livery-text-inverse) !important; fill: currentColor !important; }
+
+.RadioButton { border-color: var(--livery-line-default) !important; }
+.RadioButton.Selected::after, .RadioButton.Active::after { background: var(--livery-bg-inverse) !important; }
+
+/* ---- Slider ---- */
+
+.SliderTrack { background: var(--livery-line-default) !important; }
+.SliderHasNotches .SliderTrack, .SliderControl .SliderTrack { height: 2px !important; }
+.SliderHandle {
+    background: var(--livery-bg-inverse) !important;
+    border: 2px solid var(--livery-bg-ground) !important;
+    box-shadow: none !important;
+}
+
+/* ---- Menus ---- */
+
+:is(.contextMenu, .contextMenuContents, .SuperNavMenu .MenuPopup, .NotificationsMenu) {
+    background: var(--livery-bg-float) !important;
+    border: 1px solid var(--livery-line-default) !important;
+    border-radius: var(--livery-radius-control-l) !important;
+    box-shadow: var(--livery-elevation-floating) !important;
+}
+
+:is(.contextMenuItem, .MenuItem) {
+    color: var(--livery-text-body) !important;
+    border-radius: var(--livery-radius-control-s) !important;
+    background: transparent !important;
+}
+
+:is(.contextMenuItem, .MenuItem):is(:hover, .active, .Focused) {
+    background: var(--livery-bg-hover) !important;
+    color: var(--livery-text-primary) !important;
+}
+
+:is(.contextMenuItem, .MenuItem).Disabled { color: var(--livery-text-disabled) !important; }
+
+.contextMenu .Separator, .MenuSeparator { background: var(--livery-line-subtle) !important; height: 1px !important; }
+
+/* ---- Dialogs ---- */
+
+.ModalPosition, .FullModalOverlay { background: var(--livery-steam-scrim) !important; }
+
+:is(.ModalDialogPopup, .DialogContent, .ModalPosition_Content) {
+    background: var(--livery-bg-float) !important;
+    color: var(--livery-text-body) !important;
+}
+
+.ModalPosition .DialogContent {
+    border: 1px solid var(--livery-line-default) !important;
+    border-radius: var(--livery-radius-card) !important;
+    box-shadow: var(--livery-elevation-overlay) !important;
+}
+
+.DialogHeader {
+    color: var(--livery-text-primary) !important;
+    font-weight: 500 !important;
+    font-size: 18px !important;
+}
+
+/* ---- Settings and other paged dialogs ---- */
+
+.PagedSettingsDialog, .PagedSettingDialog { background: var(--livery-bg-ground) !important; }
+
+.PagedSettingsDialog :is(.PageListColumn, .PageList, .PagedSettingsDialog_PageList) {
+    background: var(--livery-bg-panel) !important;
+    border-right: 1px solid var(--livery-line-subtle) !important;
+}
+
+.PageListItem {
+    color: var(--livery-text-secondary) !important;
+    border-radius: var(--livery-radius-control-s) !important;
+}
+
+.PageListItem:hover { background: var(--livery-bg-hover) !important; color: var(--livery-text-primary) !important; }
+
+.PageListItem.Active {
+    background: var(--livery-bg-hover) !important;
+    color: var(--livery-text-primary) !important;
+    box-shadow: inset 3px 0 0 var(--livery-signal-select) !important;
+}
+
+.PageListSeparator { background: var(--livery-line-subtle) !important; }
+
+.Field { border-color: var(--livery-line-subtle) !important; }
+
+/* ---- Progress: three sectors, chalk ---- */
+
+:is(.ProgressBar, .ProgressPercentageAndBar [class*="Bar"]) {
+    background: var(--livery-line-subtle) !important;
+    border-radius: var(--livery-radius-pill) !important;
+}
+
+:is(.ProgressBar, .ProgressPercentageAndBar [class*="Bar"]) > * {
+    background: var(--livery-bg-inverse) !important;
+    border-radius: var(--livery-radius-pill) !important;
+}
+
+/* thin gaps at a third and two thirds read as sectors */
+.ProgressPercentageAndBar [class*="Bar"] {
+    -webkit-mask: linear-gradient(90deg, #000 0 calc(33.33% - 1px), transparent 0 calc(33.33% + 1px),
+        #000 0 calc(66.66% - 1px), transparent 0 calc(66.66% + 1px), #000 0);
+}
+
+/* ---- Downloads ---- */
+
+.DownloadsPage {
+    background-color: var(--livery-bg-ground) !important;
+    background-image: var(--livery-steam-grain, none) !important;
+}
+
+.DownloadsPage :is(.TopSection, .HeroAndLogo) {
+    background: var(--livery-bg-panel) !important;
+    border-bottom: 1px solid var(--livery-line-subtle) !important;
+}
+
+.DownloadsPage .HeroGradient { background: linear-gradient(90deg, var(--livery-bg-panel), transparent) !important; }
+
+.DownloadsPage .SectionTitle {
+    color: var(--livery-text-secondary) !important;
+    font-family: "Geist Mono", ui-monospace, monospace !important;
+    font-size: 11px !important;
+}
+
+.DownloadsPage .SectionItem {
+    background: var(--livery-bg-group) !important;
+    border: 1px solid var(--livery-line-subtle) !important;
+    border-radius: var(--livery-radius-control-l) !important;
+}
+
+.DownloadsPage .SectionItem:hover { background: var(--livery-bg-control) !important; }
+
+/* the graph: download in chalk, disk in the dimmer grey. no colour, it is data */
+.DownloadsPage :is(.GraphBarDownload, .DownloadGraph [class*="Download"]) { background: var(--livery-data-1) !important; fill: var(--livery-data-1) !important; }
+.DownloadsPage :is(.DiskGraph, .DiskPoint) { background: var(--livery-data-3) !important; fill: var(--livery-data-3) !important; stroke: var(--livery-data-3) !important; }
+.DownloadsPage .SingleStat { color: var(--livery-text-primary) !important; font-family: "Geist Mono", ui-monospace, monospace !important; }
+
+/* the active download is busy: a blue ring on its card */
+.DownloadsPage .SectionItem:has(.ProgressDetails):first-of-type { box-shadow: var(--livery-steam-lit-ask) !important; }
+
+.DownloadsPage .RemoveFromQueue:hover { color: var(--livery-text-danger) !important; }
+
+/* ---- Friends list ---- */
+
+:is(.friendsui-container, .friendlist, .friendsListContainer, .friendlistListContainer, .FriendsListChatSection) {
+    background: var(--livery-bg-panel) !important;
+    color: var(--livery-text-body) !important;
+}
+
+.friendListHeaderContainer, .titleBarContainer { background: var(--livery-bg-panel) !important; border-bottom: 1px solid var(--livery-line-subtle) !important; }
+
+.friend { border-radius: var(--livery-radius-control-s) !important; }
+.friend:hover { background: var(--livery-bg-hover) !important; }
+
+/* status is a flag: in game green, online blue, away dimmed, offline quiet */
+.friend .playerName { color: var(--livery-text-primary) !important; }
+.friend.ingame .playerName, .ingame .personaStatus, .ingame .gameName { color: var(--livery-signal-ok) !important; }
+.friend.online .playerName { color: var(--livery-text-primary) !important; }
+.friend.online .personaStatus { color: var(--livery-signal-ask) !important; }
+.friend.offline .playerName, .friend.offline .personaStatus { color: var(--livery-text-tertiary) !important; }
+.friend.awayOrSnooze { opacity: 0.6; }
+
+.avatarHolder .avatarStatus { border: none !important; }
+.ingame .avatarStatus, .ingame .avatarFrame { background: var(--livery-signal-ok) !important; }
+.online .avatarStatus, .online .avatarFrame { background: var(--livery-signal-ask) !important; }
+.offline .avatarStatus, .offline .avatarFrame { background: var(--livery-text-disabled) !important; }
+
+:is(.groupName, .chatSectionTitle, .groupChatSectionTitle, .groupCount) {
+    color: var(--livery-text-tertiary) !important;
+    font-family: "Geist Mono", ui-monospace, monospace !important;
+    font-size: 11px !important;
+}
+
+.friendSearchInput { background: var(--livery-bg-control) !important; border: 1px solid var(--livery-line-default) !important; border-radius: var(--livery-radius-control-s) !important; }
+
+.FriendListInsetShadowTop, .FriendListInsetShadowBottom { display: none !important; }
+
+/* ---- Chat ---- */
+
+:is(.chatWindow, .multiChatDialog, .chatDialogs, .ChatRoomGroupDialog, .chatHistory) {
+    background: var(--livery-bg-ground) !important;
+    color: var(--livery-text-body) !important;
+}
+
+.chatTabSetContainer, .ChatTabs, .chatTitleBar, .chatHeader { background: var(--livery-bg-panel) !important; border-color: var(--livery-line-subtle) !important; }
+
+.ChatTab { color: var(--livery-text-tertiary) !important; border-radius: var(--livery-radius-control-s) var(--livery-radius-control-s) 0 0 !important; }
+.ChatTab.Active, .ChatTab.Selected { background: var(--livery-bg-ground) !important; color: var(--livery-text-primary) !important; box-shadow: inset 0 2px 0 var(--livery-signal-select) !important; }
+/* unread waits: a blue point, it is information */
+.ChatTab.Unread { color: var(--livery-text-primary) !important; }
+.ChatTab.Unread::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--livery-signal-ask); margin-left: 6px; }
+
+.chatEntry { background: var(--livery-bg-panel) !important; border-top: 1px solid var(--livery-line-subtle) !important; }
+.chatSubmitButton { background: var(--livery-button-primary-bg) !important; color: var(--livery-button-primary-text) !important; border-radius: var(--livery-radius-control) !important; }
+
+.timeDivision, .horizDivider { color: var(--livery-text-tertiary) !important; border-color: var(--livery-line-subtle) !important; }
+
+/* mentions of you: a purple edge, it is about you */
+.msg.mentioned, .ChatMessageBlock.mentioned { box-shadow: inset 2px 0 0 var(--livery-signal-select) !important; background: var(--livery-steam-lift) !important; }
+
+/* ---- Notifications ---- */
+
+.NotificationsMenu .NotificationHeader { color: var(--livery-text-secondary) !important; }
+
+.NotificationMenuItem { border-radius: var(--livery-radius-control-s) !important; }
+.NotificationMenuItem:hover { background: var(--livery-bg-hover) !important; }
+.NotificationMenuItem.Unread { box-shadow: inset -3px 0 0 var(--livery-signal-ask) !important; }
+
+/* toast windows */
+body[class*="notificationtoasts"], [class*="ToastContainer"] { background: transparent !important; }
+[class*="DesktopToast"] {
+    background: var(--livery-bg-float) !important;
+    border: 1px solid var(--livery-line-default) !important;
+    border-radius: var(--livery-radius-control-l) !important;
+    box-shadow: var(--livery-elevation-floating) !important;
+    color: var(--livery-text-body) !important;
+}
+
+/* ---- Sign in ---- */
+
+:is(.login, [class*="LoginDialog"], [class*="AccountChooser"]) {
+    background-color: var(--livery-bg-ground) !important;
+    background-image: var(--livery-steam-grain, none) !important;
+}
+
+/* ---- Errors and alerts ---- */
+
+.Error, .Alert, .ActionAlert { color: var(--livery-text-danger) !important; }

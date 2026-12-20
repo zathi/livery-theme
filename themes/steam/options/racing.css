@@ -1,0 +1,124 @@
+/* livery: racing details. one per part, nothing literal, only when something happens.
+   js/livery.js reads this switch and sets the data attributes used below */
+:root { --livery-steam-racing: on; }
+
+/* rain light: offline. a thin red bar at the top, blinking once a second */
+html[data-livery-offline] body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 50%;
+    width: 48px;
+    height: 2px;
+    margin-left: -24px;
+    border-radius: 0 0 2px 2px;
+    background: var(--livery-signal-critical);
+    z-index: 5000;
+    pointer-events: none;
+    animation: livery-rain 1s steps(1, end) infinite;
+}
+
+@keyframes livery-rain { 50% { opacity: 0; } }
+
+/* pit limiter: a throttled download. four small meters flash in alternate pairs, blue */
+.DownloadsPage .Throttle {
+    position: relative;
+    padding-left: 30px !important;
+    color: var(--livery-signal-ask) !important;
+}
+
+.DownloadsPage .Throttle::before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 50%;
+    width: 18px;
+    height: 6px;
+    margin-top: -3px;
+    background:
+        linear-gradient(var(--livery-signal-ask) 0 0) 0 0 / 3px 6px no-repeat,
+        linear-gradient(var(--livery-signal-ask) 0 0) 5px 0 / 3px 6px no-repeat,
+        linear-gradient(var(--livery-signal-ask) 0 0) 10px 0 / 3px 6px no-repeat,
+        linear-gradient(var(--livery-signal-ask) 0 0) 15px 0 / 3px 6px no-repeat;
+    -webkit-mask: linear-gradient(90deg, #000 0 8px, transparent 0) 0 0 / 18px 6px;
+    animation: livery-limiter 0.5s steps(1, end) infinite;
+}
+
+@keyframes livery-limiter { 50% { -webkit-mask-position: 10px 0; } }
+
+/* parc fermé: Play is closed while the game updates. dashed 1.5 px and a lock */
+.AppDetailsMain .PlayBar .PlayButton:is(:disabled, .Disabled) {
+    background: transparent !important;
+    outline: 1.5px dashed var(--livery-text-tertiary) !important;
+    outline-offset: -1.5px !important;
+}
+
+.AppDetailsMain .PlayBar .PlayButton:is(:disabled, .Disabled)::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    background: var(--livery-text-tertiary);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* chequer: a finished download gets a small chequered mark, nothing more */
+.DownloadsPage .SectionItem[data-livery-done] .DetailsAndType::before,
+.DownloadsPage .SectionItem:has(.PlayButtonContainer) .DetailsAndType::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 8px;
+    vertical-align: -1px;
+    background: conic-gradient(var(--livery-text-primary) 25%, transparent 0 50%, var(--livery-text-primary) 0 75%, transparent 0) 0 0 / 5px 5px;
+    border: 1px solid var(--livery-text-primary);
+}
+
+/* five lights: pressing Play lights five red points one by one, then all go out */
+.livery-lights {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    display: flex;
+    gap: 6px;
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.livery-lights i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--livery-line-default);
+}
+
+.livery-lights i.on { background: var(--livery-signal-critical); box-shadow: 0 0 8px var(--livery-signal-critical); }
+
+/* purple: a rare achievement (5% or fewer players) gets a purple point */
+[data-livery-purple] { position: relative; }
+[data-livery-purple]::after {
+    content: "";
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--livery-signal-select);
+}
+
+/* position lights: up to three blue bars count what waits in the queue */
+[data-livery-queue]::after {
+    content: "";
+    display: inline-block;
+    width: calc(var(--livery-queue, 0) * 6px);
+    height: 10px;
+    margin-left: 10px;
+    vertical-align: -1px;
+    background: linear-gradient(90deg, var(--livery-signal-ask) 0 2px, transparent 0) 0 0 / 6px 10px repeat-x;
+}
+
+/* knockout: games that are not installed sit below a thin red line, dimmed */
+.livery-knockout { opacity: 0.55; }
+.livery-knockout-first { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--livery-signal-critical) 70%, transparent) !important; }

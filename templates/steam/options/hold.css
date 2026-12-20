@@ -1,0 +1,43 @@
+/* livery: hold to confirm. js/livery.js reads this switch */
+:root { --livery-steam-hold: on; }
+
+/* armed: the label says "hold", three sectors drain over 3 s */
+.DialogButton.livery-armed.livery-armed,
+.livery-armed {
+    position: relative !important;
+    background: var(--livery-danger-fill) !important;
+    color: var(--livery-text-primary) !important;
+    border-color: var(--livery-signal-critical) !important;
+    overflow: hidden !important;
+}
+
+.DialogButton.livery-armed.livery-armed::after,
+.livery-armed::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 4px;
+    height: 2px;
+    background: var(--livery-text-primary);
+    -webkit-mask: linear-gradient(90deg, #000 0 calc(33.33% - 2px), transparent 0 calc(33.33% + 2px),
+        #000 0 calc(66.66% - 2px), transparent 0 calc(66.66% + 2px), #000 0);
+    transform-origin: left;
+    animation: livery-drain var(--livery-duration-armed) linear forwards;
+}
+
+/* holding: the fill grows to 1.82 s, letting go early cancels */
+.livery-holding::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--livery-signal-critical);
+    opacity: 0.35;
+    transform-origin: left;
+    animation: livery-fill var(--livery-duration-hold) linear forwards;
+}
+
+.livery-hold-label { position: relative; z-index: 1; font-variant-numeric: tabular-nums; }
+
+@keyframes livery-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes livery-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }

@@ -22,6 +22,30 @@ App themes built on [livery](https://github.com/zathi/livery). Five variants, on
 | Firefox | `themes/firefox/livery-<variant>/` | `about:debugging` > load temporary add-on > `manifest.json`. A permanent install needs the add-on signed on addons.mozilla.org |
 | niri | `themes/niri/livery-<variant>.kdl` | niri 25.11+: copy to `~/.config/niri/` and add `include "livery-dark.kdl"` at the end of `config.kdl`. Older niri: paste the blocks |
 | Hyprland | `themes/hyprland/livery-<variant>.lua` (0.55+) or `.conf` (older) | copy to `~/.config/hypr/`, then `require("livery-dark")` in `hyprland.lua`, or `source = ~/.config/hypr/livery-dark.conf` |
+| Steam (Millennium) | `themes/steam/` | copy the folder to `~/.steam/steam/millennium/themes/livery` (Windows: `Steam/millennium/themes/livery`), then pick livery in Millennium's settings |
+
+## Steam
+
+The Steam theme needs [Millennium](https://steambrew.app). It points Steam's own colour ramps at livery's tokens, so most of the client follows without naming Steam's hashed classes, then styles the parts by hand: library, game page, downloads, friends and chat, settings, menus, dialogs, notifications, sign-in, and the store and community pages. Big Picture is not covered yet.
+
+Settings, in Millennium's theme settings under "livery":
+
+- **Variant**: Dark, Light, High Contrast, Night or OLED
+- **Grain**: the asphalt grain on the ground (Dark and Night only)
+- **Hold to confirm**: uninstall and delete ask twice. The first press arms the button, then you hold it for 1.82 s. Letting go early cancels, and Esc disarms
+- **Racing details**: small details that show only when something happens
+  - rain light: offline
+  - pit limiter: a throttled download
+  - parc fermé: Play locked while the game updates
+  - chequer: a finished download
+  - five lights: pressing Play
+  - purple: a rare achievement
+  - position lights: what waits in the download queue
+  - knockout: games that are not installed
+
+Play is neutral chalk, like every main action in livery, and lights green only while the game runs.
+
+![livery for steam](themes/steam/assets/splash.png)
 
 ## Nix (home-manager)
 
@@ -53,6 +77,7 @@ What it does per app:
 | fzf | colours added to `programs.fzf.defaultOptions` |
 | GTK | writes `gtk-3.0/gtk.css` and `gtk-4.0/gtk.css`, and sets the dark or light preference |
 | Luciole, Discord (Vesktop and Vencord) | the file in its config folder |
+| Steam | the theme folder in `~/.steam/steam/millennium/themes/livery`. The variant is picked in Millennium's settings |
 | niri, Hyprland | `~/.config/niri/livery.kdl` and `~/.config/hypr/livery.lua` (+ `.conf`). Add the `include` or `require` line yourself |
 
 Firefox themes are not installed by the module, because Firefox wants signed add-ons.

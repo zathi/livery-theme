@@ -1,0 +1,58 @@
+{
+    "name": "livery",
+    "author": "mathiasdavilaa",
+    "description": "livery for steam: asphalt ground, colour only as a signal, one purple focus, and racing details hidden in the parts",
+    "version": "0.1.0",
+    "tags": ["Dark", "Minimal", "OLED", "Light", "High contrast"],
+    "header_image": "assets/header.png",
+    "splash_image": "assets/splash.png",
+    "github": { "owner": "zathi", "repo_name": "livery-theme" },
+    "Conditions": {
+        "Variant": {
+            "description": "Which livery to wear. Dark is the default, OLED is pure black, Night is warm for late hours",
+            "tab": "livery",
+            "default": "Dark",
+            "values": {}
+        },
+        "Grain": {
+            "description": "The fine asphalt grain on the ground. Only Dark and Night have it; cards and panels stay smooth",
+            "tab": "livery",
+            "default": "On",
+            "values": {
+                "On": { "TargetCss": { "affects": [".*"], "src": "options/grain.css" } },
+                "Off": {}
+            }
+        },
+        "Hold to confirm": {
+            "description": "Uninstall and delete ask twice: the first press arms the button, then hold it for 1.82 s",
+            "tab": "livery",
+            "default": "On",
+            "values": {
+                "On": { "TargetCss": { "affects": [".*"], "src": "options/hold.css" } },
+                "Off": {}
+            }
+        },
+        "Racing details": {
+            "description": "Small details from racing that only show when something happens: offline, throttled downloads, updates, finished downloads",
+            "tab": "livery",
+            "default": "On",
+            "values": {
+                "On": { "TargetCss": { "affects": [".*"], "src": "options/racing.css" } },
+                "Off": {}
+            }
+        }
+    },
+    "Patches": [
+        { "MatchRegexString": ".*", "TargetCss": "fonts.css" },
+        { "MatchRegexString": ".*", "TargetCss": "base.css" },
+        {
+            "MatchRegexString": "^(Steam|Steam Games List|Friends List|Sign in to Steam|Steam Settings|Menu|.* Menu|.*Supernav)$|ModalDialogPopup|FullModalOverlay|friendsui-container|^notificationtoasts_",
+            "TargetCss": "client.css",
+            "TargetJs": "js/livery.js"
+        },
+        {
+            "MatchRegexString": "^https://(store\\.steampowered\\.com|steamcommunity\\.com|help\\.steampowered\\.com|checkout\\.steampowered\\.com)",
+            "TargetCss": "webkit.css"
+        }
+    ]
+}

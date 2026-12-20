@@ -23,7 +23,7 @@ let
     };
   };
 
-  apps = [ "zed" "ghostty" "gtk" "luciole" "discord" "vscode" "neovim" "bat" "delta" "fzf" "btop" "niri" "hyprland" ];
+  apps = [ "zed" "ghostty" "gtk" "luciole" "discord" "vscode" "neovim" "bat" "delta" "fzf" "btop" "niri" "hyprland" "steam" ];
 
   # fzf colours come from the generated shell file, so there is one source
   fzfLine = lib.findFirst (l: lib.hasPrefix "export FZF_DEFAULT_OPTS" l) ""
@@ -141,6 +141,11 @@ in
     (mkIf cfg.niri.enable {
       # add `include "livery.kdl"` to your niri config (25.11+)
       xdg.configFile."niri/livery.kdl".source = "${themes}/niri/${name}.kdl";
+    })
+
+    (mkIf cfg.steam.enable {
+      # millennium reads themes from here; pick "livery" and its variant in Millennium's settings
+      home.file.".steam/steam/millennium/themes/livery".source = "${themes}/steam";
     })
 
     (mkIf cfg.hyprland.enable {

@@ -1,0 +1,214 @@
+/* livery for steam: base, loaded in every window and page.
+   Steam's own design system paints from 12-step ramps on :root. Pointing
+   them at livery's tokens restyles most of the client and Valve's newer pages
+   without naming hashed classes. The variant file sets every --livery-* value. */
+
+/* ---- Steam's ramps ---- */
+
+:root:root:root {
+    /* neutrals, darkest to lightest: ground, panels, controls, lines, text */
+    --color-greyneutral-1: var(--livery-bg-panel) !important;
+    --color-greyneutral-2: var(--livery-bg-ground) !important;
+    --color-greyneutral-3: var(--livery-bg-group) !important;
+    --color-greyneutral-4: var(--livery-bg-control) !important;
+    --color-greyneutral-5: var(--livery-bg-hover) !important;
+    --color-greyneutral-6: var(--livery-line-subtle) !important;
+    --color-greyneutral-7: var(--livery-line-default) !important;
+    --color-greyneutral-8: var(--livery-text-disabled) !important;
+    --color-greyneutral-9: var(--livery-text-tertiary) !important;
+    --color-greyneutral-10: var(--livery-text-tertiary) !important;
+    --color-greyneutral-11: var(--livery-text-secondary) !important;
+    --color-greyneutral-12: var(--livery-text-body) !important;
+
+    --color-slate-1: var(--color-greyneutral-1) !important;
+    --color-slate-2: var(--color-greyneutral-2) !important;
+    --color-slate-3: var(--color-greyneutral-3) !important;
+    --color-slate-4: var(--color-greyneutral-4) !important;
+    --color-slate-5: var(--color-greyneutral-5) !important;
+    --color-slate-6: var(--color-greyneutral-6) !important;
+    --color-slate-7: var(--color-greyneutral-7) !important;
+    --color-slate-8: var(--color-greyneutral-8) !important;
+    --color-slate-9: var(--color-greyneutral-9) !important;
+    --color-slate-10: var(--color-greyneutral-10) !important;
+    --color-slate-11: var(--color-greyneutral-11) !important;
+    --color-slate-12: var(--color-greyneutral-12) !important;
+
+    --color-dull-1: var(--color-greyneutral-1) !important;
+    --color-dull-2: var(--color-greyneutral-2) !important;
+    --color-dull-3: var(--color-greyneutral-3) !important;
+    --color-dull-4: var(--color-greyneutral-4) !important;
+    --color-dull-5: var(--color-greyneutral-5) !important;
+    --color-dull-6: var(--color-greyneutral-6) !important;
+    --color-dull-7: var(--color-greyneutral-7) !important;
+    --color-dull-8: var(--color-greyneutral-8) !important;
+    --color-dull-9: var(--color-greyneutral-9) !important;
+    --color-dull-10: var(--color-greyneutral-10) !important;
+    --color-dull-11: var(--color-greyneutral-11) !important;
+    --color-dull-12: var(--color-greyneutral-12) !important;
+
+    /* the accent is livery's primary action: neutral chalk, never a flag.
+       low steps are quiet tints for selected rows, high steps the solid
+       button. step 12 is text on dark, where Steam puts links: blue, info */
+    --color-blue-1: var(--livery-steam-lift) !important;
+    --color-blue-2: var(--livery-steam-lift) !important;
+    --color-blue-3: var(--livery-steam-lift-strong) !important;
+    --color-blue-4: var(--livery-bg-hover) !important;
+    --color-blue-5: var(--livery-bg-hover) !important;
+    --color-blue-6: var(--livery-line-default) !important;
+    --color-blue-7: var(--livery-text-tertiary) !important;
+    --color-blue-8: var(--livery-button-primary-bg) !important;
+    --color-blue-9: var(--livery-button-primary-bg) !important;
+    --color-blue-10: var(--livery-key-inverse-bg) !important;
+    --color-blue-11: var(--livery-key-inverse-bg) !important;
+    --color-blue-12: var(--livery-signal-ask) !important;
+
+    --color-accent-1: var(--color-blue-1) !important;
+    --color-accent-2: var(--color-blue-2) !important;
+    --color-accent-3: var(--color-blue-3) !important;
+    --color-accent-4: var(--color-blue-4) !important;
+    --color-accent-5: var(--color-blue-5) !important;
+    --color-accent-6: var(--color-blue-6) !important;
+    --color-accent-7: var(--color-blue-7) !important;
+    --color-accent-8: var(--color-blue-8) !important;
+    --color-accent-9: var(--color-blue-9) !important;
+    --color-accent-10: var(--color-blue-10) !important;
+    --color-accent-11: var(--color-blue-11) !important;
+    --color-accent-12: var(--color-blue-12) !important;
+    --color-accent-contrast: var(--livery-button-primary-text) !important;
+
+    /* flags keep their meaning wherever Steam uses them */
+    --color-red-8: var(--livery-signal-critical) !important;
+    --color-red-9: var(--livery-signal-critical) !important;
+    --color-red-11: var(--livery-text-danger) !important;
+    --color-red-12: var(--livery-text-danger) !important;
+    --color-green-8: var(--livery-signal-ok) !important;
+    --color-green-9: var(--livery-signal-ok) !important;
+    --color-green-11: var(--livery-signal-ok) !important;
+    --color-green-12: var(--livery-signal-ok) !important;
+    --color-yellow-8: var(--livery-signal-caution) !important;
+    --color-yellow-9: var(--livery-signal-caution) !important;
+    --color-yellow-11: var(--livery-signal-caution) !important;
+    --color-yellow-12: var(--livery-signal-caution) !important;
+    --color-orange-9: var(--livery-signal-caution) !important;
+    --color-orange-11: var(--livery-signal-caution) !important;
+    --color-purple-9: var(--livery-signal-select) !important;
+    --color-purple-11: var(--livery-signal-select) !important;
+
+    /* text */
+    --color-text-light-title: var(--livery-text-primary) !important;
+    --color-text-light-subtitle: var(--livery-text-body) !important;
+    --color-text-light-body: var(--livery-text-body) !important;
+    --color-text-light-description: var(--livery-text-secondary) !important;
+    --color-text-light-note: var(--livery-text-tertiary) !important;
+    --color-text-body-title: var(--livery-text-primary) !important;
+    --color-text-body-subtitle: var(--livery-text-body) !important;
+    --color-text-body-body: var(--livery-text-body) !important;
+    --color-text-body-description: var(--livery-text-secondary) !important;
+    --color-text-body-note: var(--livery-text-tertiary) !important;
+    --color-placeholder-text: var(--livery-text-tertiary) !important;
+
+    /* shape and type */
+    --font-family: Geist, system-ui, sans-serif !important;
+    --radius-sm: var(--livery-radius-control-s) !important;
+    --radius-md: var(--livery-radius-control) !important;
+    --radius-lg: var(--livery-radius-control-l) !important;
+
+    /* Steam's context menus */
+    --virtualmenu-accent: var(--livery-text-primary);
+    --virtualmenu-bg-hover: var(--livery-bg-hover);
+    --virtualmenupointer-color: var(--livery-signal-select);
+}
+
+/* single controls get their own accent ramp; green and storegreen are Steam's
+   "go" (buy, add to cart). in livery the main action is neutral */
+:root :is([data-accent-color="green"], [data-accent-color="storegreen"], [data-accent-color="blue"]) {
+    --color-accent-1: var(--color-blue-1) !important;
+    --color-accent-2: var(--color-blue-2) !important;
+    --color-accent-3: var(--color-blue-3) !important;
+    --color-accent-4: var(--color-blue-4) !important;
+    --color-accent-5: var(--color-blue-5) !important;
+    --color-accent-6: var(--color-blue-6) !important;
+    --color-accent-7: var(--color-blue-7) !important;
+    --color-accent-8: var(--color-blue-8) !important;
+    --color-accent-9: var(--color-blue-9) !important;
+    --color-accent-10: var(--color-blue-10) !important;
+    --color-accent-11: var(--color-blue-11) !important;
+    --color-accent-12: var(--color-blue-12) !important;
+    --color-accent-contrast: var(--livery-button-primary-text) !important;
+}
+
+/* ---- Ground and type ---- */
+
+html, body {
+    background-color: var(--livery-bg-ground);
+    color: var(--livery-text-body);
+    font-family: Geist, system-ui, sans-serif;
+    font-feature-settings: "ss01", "tnum";
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Steam tracks some labels out in capitals; livery copy keeps its case */
+* {
+    text-transform: none !important;
+    letter-spacing: normal !important;
+}
+
+code, pre, kbd, samp, .bb_code, .DialogInput[type="number"] {
+    font-family: "Geist Mono", ui-monospace, monospace !important;
+}
+
+::selection {
+    background: var(--livery-steam-selection);
+    color: var(--livery-text-primary);
+}
+
+a {
+    color: inherit;
+    text-decoration-color: var(--livery-line-default);
+    text-underline-offset: 3px;
+}
+
+a:hover {
+    text-decoration-color: currentColor;
+}
+
+/* ---- Focus: one purple ring everywhere, always visible ---- */
+
+:focus-visible,
+.gpfocus,
+.gpfocuswithin:not(:has(.gpfocus)) {
+    outline: 2px solid var(--livery-focus-ring) !important;
+    outline-offset: 2px !important;
+}
+
+:focus:not(:focus-visible) {
+    outline: none;
+}
+
+/* ---- Scrollbars: a quiet hairline thumb ---- */
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--livery-line-default) transparent;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb {
+    background: var(--livery-line-default);
+    border: 3px solid transparent;
+    border-radius: var(--livery-radius-pill);
+    background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--livery-text-disabled); }
+
+/* ---- Motion: only for a change of state, short and decisive ---- */
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
