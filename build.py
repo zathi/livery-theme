@@ -469,6 +469,467 @@ def build_discord(ps):
         write(f"discord/livery-{p['variant']}.theme.css", css)
 
 
+# second batch -------------------------------------------------------------
+
+LEVELS = (("muted", ""), ("quiet", "-quiet"))
+
+
+def each_level():
+    """yield (suffix) with SYNTAX set, for editors that ship muted + quiet."""
+    global SYNTAX
+    for level, suffix in LEVELS:
+        SYNTAX = level
+        yield suffix
+    SYNTAX = "muted"
+
+
+# textmate scopes, shared by vs code and bat
+SCOPES = {
+    "comment": ["comment", "punctuation.definition.comment"],
+    "string": ["string", "string.quoted", "punctuation.definition.string"],
+    "string.escape": ["constant.character.escape"],
+    "string.regex": ["string.regexp"],
+    "number": ["constant.numeric"],
+    "constant": ["constant.language", "constant.other", "variable.other.constant", "support.constant"],
+    "keyword": ["keyword", "storage.type", "storage.modifier", "keyword.control"],
+    "operator": ["keyword.operator", "punctuation.separator", "punctuation.accessor"],
+    "function": ["entity.name.function", "support.function", "meta.function-call entity.name.function"],
+    "type": ["entity.name.type", "support.type", "entity.name.class", "support.class",
+             "entity.other.inherited-class", "storage.type.class"],
+    "tag": ["entity.name.tag"],
+    "attribute": ["entity.other.attribute-name"],
+    "property": ["variable.other.property", "support.variable.property", "meta.object-literal.key",
+                 "support.type.property-name"],
+    "variable": ["variable", "variable.other"],
+    "variable.parameter": ["variable.parameter"],
+    "variable.special": ["variable.language"],
+    "namespace": ["entity.name.namespace", "entity.name.module"],
+    "punctuation": ["punctuation", "meta.brace"],
+    "title": ["markup.heading", "entity.name.section"],
+    "emphasis": ["markup.italic"],
+    "emphasis.strong": ["markup.bold"],
+    "link_uri": ["markup.underline.link"],
+    "text.literal": ["markup.inline.raw", "markup.raw"],
+    "preproc": ["meta.preprocessor", "keyword.control.directive"],
+    "diff.plus": ["markup.inserted", "meta.diff.header.to-file"],
+    "diff.minus": ["markup.deleted", "meta.diff.header.from-file"],
+}
+
+
+def scope_rules(p):
+    s = syntax(p)
+    rules = []
+    for role, scopes in SCOPES.items():
+        c, st, w = s[role]
+        style = " ".join(x for x in ((st or ""), "bold" if (w or 0) >= 600 else "") if x)
+        rules.append((role, scopes, c, style))
+    rules.append(("changed", ["markup.changed"], p["signal.caution"], ""))
+    rules.append(("invalid", ["invalid", "invalid.illegal"], p["signal.critical"], ""))
+    return rules
+
+
+def vscode_theme(p, name):
+    a = alpha
+    c = {
+        "focusBorder": p["signal.select"], "foreground": p["text.body"],
+        "disabledForeground": p["text.disabled"], "descriptionForeground": p["text.secondary"],
+        "errorForeground": p["text.danger"], "icon.foreground": p["text.body"],
+        "selection.background": p["selection"], "widget.shadow": "#00000066",
+        "textLink.foreground": p["signal.ask"], "textLink.activeForeground": p["signal.ask"],
+        "textPreformat.foreground": p["text.primary"], "textBlockQuote.background": p["bg.group"],
+        "textCodeBlock.background": p["bg.group"],
+        "window.activeBorder": p["line.default"], "window.inactiveBorder": p["line.subtle"],
+        "button.background": p["button.primary.bg"], "button.foreground": p["button.primary.text"],
+        "button.hoverBackground": mix(p["button.primary.bg"], p["text.tertiary"], 0.15),
+        "button.secondaryBackground": p["button.secondary.bg"], "button.secondaryForeground": p["button.secondary.text"],
+        "button.secondaryHoverBackground": p["bg.hover"], "button.border": p["line.hairline"],
+        "checkbox.background": p["bg.control"], "checkbox.border": p["line.default"], "checkbox.foreground": p["text.primary"],
+        "dropdown.background": p["bg.control"], "dropdown.border": p["line.default"], "dropdown.foreground": p["text.primary"],
+        "input.background": p["bg.control"], "input.border": p["line.default"], "input.foreground": p["text.primary"],
+        "input.placeholderForeground": p["text.tertiary"],
+        "inputOption.activeBorder": p["signal.select"], "inputOption.activeBackground": a(p["signal.select"], 0.18),
+        "inputValidation.errorBackground": p["bg.danger"], "inputValidation.errorBorder": p["signal.critical"],
+        "inputValidation.warningBackground": p["bg.control"], "inputValidation.warningBorder": p["signal.caution"],
+        "inputValidation.infoBackground": p["bg.control"], "inputValidation.infoBorder": p["signal.ask"],
+        "scrollbarSlider.background": a(p["text.primary"], 0.12), "scrollbarSlider.hoverBackground": a(p["text.primary"], 0.2),
+        "scrollbarSlider.activeBackground": a(p["text.primary"], 0.28), "scrollbar.shadow": "#00000000",
+        "badge.background": p["bg.hover"], "badge.foreground": p["text.primary"],
+        "progressBar.background": p["signal.select"],
+        "list.activeSelectionBackground": p["bg.hover"], "list.activeSelectionForeground": p["text.primary"],
+        "list.inactiveSelectionBackground": p["bg.control"], "list.inactiveSelectionForeground": p["text.primary"],
+        "list.hoverBackground": a(p["text.primary"], 0.05), "list.focusOutline": p["signal.select"],
+        "list.highlightForeground": p["text.primary"], "list.errorForeground": p["text.danger"],
+        "list.warningForeground": p["signal.caution"], "tree.indentGuidesStroke": p["line.default"],
+        "activityBar.background": p["bg.panel"], "activityBar.foreground": p["text.primary"],
+        "activityBar.inactiveForeground": p["text.tertiary"], "activityBar.border": p["line.subtle"],
+        "activityBar.activeBorder": p["signal.select"], "activityBarBadge.background": p["bg.inverse"],
+        "activityBarBadge.foreground": p["text.inverse"],
+        "sideBar.background": p["bg.panel"], "sideBar.foreground": p["text.body"], "sideBar.border": p["line.subtle"],
+        "sideBarTitle.foreground": p["text.secondary"], "sideBarSectionHeader.background": p["bg.panel"],
+        "sideBarSectionHeader.foreground": p["text.secondary"], "sideBarSectionHeader.border": p["line.subtle"],
+        "editorGroup.border": p["line.subtle"], "editorGroupHeader.tabsBackground": p["bg.panel"],
+        "editorGroupHeader.tabsBorder": p["line.subtle"],
+        "tab.activeBackground": p["bg.ground"], "tab.activeForeground": p["text.primary"],
+        "tab.inactiveBackground": p["bg.panel"], "tab.inactiveForeground": p["text.tertiary"],
+        "tab.border": p["line.subtle"], "tab.activeBorderTop": p["signal.select"], "tab.hoverBackground": p["bg.group"],
+        "tab.unfocusedActiveBorderTop": p["line.default"],
+        "editor.background": p["bg.ground"], "editor.foreground": p["text.body"],
+        "editorLineNumber.foreground": p["text.disabled"] if not p["is_light"] else p["line.default"],
+        "editorLineNumber.activeForeground": p["text.primary"],
+        "editorCursor.foreground": p["signal.select"],
+        "editor.selectionBackground": p["selection"], "editor.inactiveSelectionBackground": a(p["signal.select"], 0.14),
+        "editor.selectionHighlightBackground": a(p["text.primary"], 0.08),
+        "editor.wordHighlightBackground": a(p["text.primary"], 0.08), "editor.wordHighlightStrongBackground": a(p["text.primary"], 0.14),
+        "editor.findMatchBackground": a(p["signal.caution"], 0.4), "editor.findMatchHighlightBackground": a(p["signal.caution"], 0.2),
+        "editor.lineHighlightBackground": a(p["text.primary"], 0.04), "editor.lineHighlightBorder": "#00000000",
+        "editorWhitespace.foreground": p["line.default"], "editorIndentGuide.background1": p["line.subtle"],
+        "editorIndentGuide.activeBackground1": p["line.default"], "editorRuler.foreground": p["line.subtle"],
+        "editorBracketMatch.background": a(p["text.primary"], 0.1), "editorBracketMatch.border": p["line.default"],
+        "editorBracketHighlight.foreground1": p["text.tertiary"], "editorBracketHighlight.foreground2": p["text.tertiary"],
+        "editorBracketHighlight.foreground3": p["text.tertiary"], "editorBracketHighlight.unexpectedBracket.foreground": p["signal.critical"],
+        "editorError.foreground": p["signal.critical"], "editorWarning.foreground": p["signal.caution"],
+        "editorInfo.foreground": p["signal.ask"], "editorHint.foreground": p["text.tertiary"],
+        "editorGutter.addedBackground": p["signal.ok"], "editorGutter.modifiedBackground": p["signal.caution"],
+        "editorGutter.deletedBackground": p["signal.critical"],
+        "editorWidget.background": p["bg.float"], "editorWidget.border": p["line.default"],
+        "editorSuggestWidget.background": p["bg.float"], "editorSuggestWidget.border": p["line.default"],
+        "editorSuggestWidget.selectedBackground": p["bg.hover"], "editorSuggestWidget.highlightForeground": p["text.primary"],
+        "editorHoverWidget.background": p["bg.float"], "editorHoverWidget.border": p["line.default"],
+        "editorInlayHint.foreground": p["text.tertiary"], "editorInlayHint.background": "#00000000",
+        "editorGhostText.foreground": p["text.tertiary"],
+        "diffEditor.insertedTextBackground": a(p["signal.ok"], 0.14), "diffEditor.removedTextBackground": a(p["signal.critical"], 0.14),
+        "diffEditor.insertedLineBackground": a(p["signal.ok"], 0.08), "diffEditor.removedLineBackground": a(p["signal.critical"], 0.08),
+        "peekView.border": p["line.default"], "peekViewEditor.background": p["bg.group"],
+        "peekViewResult.background": p["bg.panel"], "peekViewTitle.background": p["bg.panel"],
+        "panel.background": p["bg.panel"], "panel.border": p["line.subtle"],
+        "panelTitle.activeForeground": p["text.primary"], "panelTitle.inactiveForeground": p["text.tertiary"],
+        "panelTitle.activeBorder": p["signal.select"],
+        "statusBar.background": p["bg.panel"], "statusBar.foreground": p["text.secondary"], "statusBar.border": p["line.subtle"],
+        "statusBar.debuggingBackground": p["bg.danger"], "statusBar.debuggingForeground": p["text.danger"],
+        "statusBar.noFolderBackground": p["bg.panel"], "statusBarItem.remoteBackground": p["bg.panel"],
+        "statusBarItem.remoteForeground": p["text.primary"], "statusBarItem.hoverBackground": p["bg.hover"],
+        "statusBarItem.errorBackground": p["bg.danger"], "statusBarItem.errorForeground": p["text.danger"],
+        "statusBarItem.warningBackground": p["bg.panel"], "statusBarItem.warningForeground": p["signal.caution"],
+        "titleBar.activeBackground": p["bg.panel"], "titleBar.activeForeground": p["text.secondary"],
+        "titleBar.inactiveBackground": p["bg.panel"], "titleBar.inactiveForeground": p["text.tertiary"],
+        "titleBar.border": p["line.subtle"],
+        "menu.background": p["bg.float"], "menu.foreground": p["text.primary"], "menu.selectionBackground": p["bg.hover"],
+        "menu.selectionForeground": p["text.primary"], "menu.border": p["line.default"], "menu.separatorBackground": p["line.default"],
+        "quickInput.background": p["bg.float"], "quickInput.foreground": p["text.primary"],
+        "quickInputList.focusBackground": p["bg.hover"], "pickerGroup.foreground": p["text.secondary"],
+        "pickerGroup.border": p["line.default"],
+        "notifications.background": p["bg.float"], "notifications.foreground": p["text.primary"],
+        "notifications.border": p["line.default"], "notificationsErrorIcon.foreground": p["signal.critical"],
+        "notificationsWarningIcon.foreground": p["signal.caution"], "notificationsInfoIcon.foreground": p["signal.ask"],
+        "gitDecoration.addedResourceForeground": p["signal.ok"], "gitDecoration.untrackedResourceForeground": p["signal.ok"],
+        "gitDecoration.modifiedResourceForeground": p["signal.caution"], "gitDecoration.deletedResourceForeground": p["signal.critical"],
+        "gitDecoration.conflictingResourceForeground": p["signal.critical"], "gitDecoration.ignoredResourceForeground": p["text.disabled"],
+        "terminal.background": p["bg.ground"], "terminal.foreground": p["text.body"],
+        "terminalCursor.foreground": p["signal.select"], "terminal.selectionBackground": p["selection"],
+        "breadcrumb.foreground": p["text.tertiary"], "breadcrumb.focusForeground": p["text.primary"],
+        "breadcrumb.activeSelectionForeground": p["text.primary"],
+        "minimap.selectionHighlight": a(p["signal.select"], 0.5), "minimap.errorHighlight": p["signal.critical"],
+        "minimap.findMatchHighlight": p["signal.caution"],
+    }
+    names = ["Black", "Red", "Green", "Yellow", "Blue", "Magenta", "Cyan", "White"]
+    for i, n in enumerate(names):
+        c[f"terminal.ansi{n}"] = p["ansi"][i]
+        c[f"terminal.ansiBright{n}"] = p["ansi"][i + 8]
+    tokens = [{"name": role, "scope": scopes,
+               "settings": {"foreground": col} | ({"fontStyle": style} if style else {})}
+              for role, scopes, col, style in scope_rules(p)]
+    s = syntax(p)
+    sem = {"function": s["function"][0], "method": s["function"][0], "type": s["type"][0],
+           "class": s["type"][0], "interface": s["type"][0], "enum": s["enum"][0],
+           "enumMember": s["variant"][0], "parameter": {"foreground": s["variable.parameter"][0], "italic": True},
+           "property": s["property"][0], "variable": s["variable"][0], "namespace": s["namespace"][0],
+           "variable.readonly": s["constant"][0], "keyword": {"foreground": s["keyword"][0], "bold": True}}
+    return {"name": name, "type": "light" if p["is_light"] else "dark", "semanticHighlighting": True,
+            "colors": c, "tokenColors": tokens, "semanticTokenColors": sem}
+
+
+def build_vscode(ps):
+    contrib = []
+    for suffix in each_level():
+        for p in ps:
+            name = f"livery {p['variant']}{suffix.replace('-', ' ')}"
+            fn = f"livery-{p['variant']}{suffix}.json"
+            write(f"vscode/themes/{fn}", json.dumps(vscode_theme(p, name), indent=2) + "\n")
+            contrib.append({"label": name, "uiTheme": "vs" if p["is_light"] else "vs-dark",
+                            "path": f"./themes/{fn}"})
+    pkg = {"name": "livery-theme", "displayName": "livery", "description": "livery colour themes",
+           "version": "0.1.0", "publisher": "zathi", "license": "MIT",
+           "repository": {"type": "git", "url": "https://github.com/zathi/livery-theme"},
+           "engines": {"vscode": "^1.70.0"}, "categories": ["Themes"],
+           "contributes": {"themes": contrib}}
+    write("vscode/package.json", json.dumps(pkg, indent=2) + "\n")
+
+
+# neovim ---------------------------------------------------------------------
+
+def nvim_groups(p):
+    s = syntax(p)
+    S = lambda role, **kw: {"fg": s[role][0], **({"italic": True} if s[role][1] == "italic" else {}),
+                            **({"bold": True} if (s[role][2] or 0) >= 600 else {}), **kw}
+    g = {
+        "Normal": {"fg": p["text.body"], "bg": p["bg.ground"]},
+        "NormalFloat": {"fg": p["text.primary"], "bg": p["bg.float"]},
+        "FloatBorder": {"fg": p["line.default"], "bg": p["bg.float"]},
+        "FloatTitle": {"fg": p["text.primary"], "bg": p["bg.float"], "bold": True},
+        "NormalNC": {"fg": p["text.body"], "bg": p["bg.ground"]},
+        "Cursor": {"fg": p["text.inverse"], "bg": p["signal.select"]},
+        "CursorLine": {"bg": mix(p["bg.ground"], p["text.primary"], 0.04)},
+        "CursorColumn": {"bg": mix(p["bg.ground"], p["text.primary"], 0.04)},
+        "ColorColumn": {"bg": p["bg.group"]},
+        "LineNr": {"fg": p["text.disabled"] if not p["is_light"] else p["line.default"]},
+        "CursorLineNr": {"fg": p["text.primary"], "bold": True},
+        "SignColumn": {"bg": p["bg.ground"]},
+        "VertSplit": {"fg": p["line.default"]}, "WinSeparator": {"fg": p["line.default"]},
+        "StatusLine": {"fg": p["text.secondary"], "bg": p["bg.panel"]},
+        "StatusLineNC": {"fg": p["text.tertiary"], "bg": p["bg.panel"]},
+        "TabLine": {"fg": p["text.tertiary"], "bg": p["bg.panel"]},
+        "TabLineSel": {"fg": p["text.primary"], "bg": p["bg.ground"], "bold": True},
+        "TabLineFill": {"bg": p["bg.panel"]},
+        "Pmenu": {"fg": p["text.body"], "bg": p["bg.float"]},
+        "PmenuSel": {"fg": p["text.primary"], "bg": p["bg.hover"], "bold": True},
+        "PmenuSbar": {"bg": p["bg.control"]}, "PmenuThumb": {"bg": p["line.default"]},
+        "Visual": {"bg": mix(p["bg.ground"], p["signal.select"], 0.28)},
+        "Search": {"fg": p["text.primary"], "bg": mix(p["bg.ground"], p["signal.caution"], 0.25)},
+        "IncSearch": {"fg": p["text.inverse"], "bg": p["signal.caution"]},
+        "CurSearch": {"fg": p["text.inverse"], "bg": p["signal.caution"]},
+        "MatchParen": {"fg": p["text.primary"], "bg": p["bg.hover"], "bold": True},
+        "NonText": {"fg": p["line.default"]}, "Whitespace": {"fg": p["line.default"]},
+        "EndOfBuffer": {"fg": p["bg.ground"]},
+        "Folded": {"fg": p["text.tertiary"], "bg": p["bg.group"]},
+        "FoldColumn": {"fg": p["text.disabled"]},
+        "Directory": {"fg": p["text.primary"]},
+        "Title": {"fg": p["text.primary"], "bold": True},
+        "ErrorMsg": {"fg": p["text.danger"]}, "WarningMsg": {"fg": p["signal.caution"]},
+        "MoreMsg": {"fg": p["text.secondary"]}, "ModeMsg": {"fg": p["text.primary"], "bold": True},
+        "Question": {"fg": p["signal.ask"]},
+        "WildMenu": {"fg": p["text.primary"], "bg": p["bg.hover"]},
+        "Comment": S("comment"), "String": S("string"), "Character": S("string"),
+        "Number": S("number"), "Boolean": S("boolean"), "Float": S("number"), "Constant": S("constant"),
+        "Identifier": S("variable"), "Function": S("function"),
+        "Statement": S("keyword"), "Keyword": S("keyword"), "Conditional": S("keyword"),
+        "Repeat": S("keyword"), "Label": S("label"), "Exception": S("keyword"),
+        "Operator": S("operator"), "PreProc": S("preproc"), "Include": S("keyword"), "Define": S("preproc"),
+        "Macro": S("preproc"), "Type": S("type"), "StorageClass": S("keyword"), "Structure": S("type"),
+        "Typedef": S("type"), "Special": S("string.escape"), "SpecialChar": S("string.escape"),
+        "Tag": S("tag"), "Delimiter": S("punctuation"), "SpecialComment": S("comment.doc"),
+        "Underlined": {"fg": p["signal.ask"], "underline": True}, "Todo": {"fg": p["text.primary"], "bold": True},
+        "Error": {"fg": p["signal.critical"]},
+        "DiffAdd": {"bg": mix(p["bg.ground"], p["signal.ok"], 0.14)},
+        "DiffDelete": {"bg": mix(p["bg.ground"], p["signal.critical"], 0.14)},
+        "DiffChange": {"bg": mix(p["bg.ground"], p["signal.caution"], 0.1)},
+        "DiffText": {"bg": mix(p["bg.ground"], p["signal.caution"], 0.22)},
+        "Added": {"fg": p["signal.ok"]}, "Removed": {"fg": p["signal.critical"]}, "Changed": {"fg": p["signal.caution"]},
+        "diffAdded": {"fg": p["signal.ok"]}, "diffRemoved": {"fg": p["signal.critical"]},
+        "GitSignsAdd": {"fg": p["signal.ok"]}, "GitSignsChange": {"fg": p["signal.caution"]},
+        "GitSignsDelete": {"fg": p["signal.critical"]},
+        "SpellBad": {"sp": p["signal.critical"], "undercurl": True}, "SpellCap": {"sp": p["signal.caution"], "undercurl": True},
+        "SpellRare": {"sp": p["signal.ask"], "undercurl": True}, "SpellLocal": {"sp": p["signal.ask"], "undercurl": True},
+        "LspInlayHint": {"fg": p["text.tertiary"], "italic": True},
+        "LspReferenceText": {"bg": p["bg.hover"]}, "LspReferenceRead": {"bg": p["bg.hover"]},
+        "LspReferenceWrite": {"bg": p["bg.hover"], "bold": True},
+    }
+    for lvl, col in (("Error", p["signal.critical"]), ("Warn", p["signal.caution"]),
+                     ("Info", p["signal.ask"]), ("Hint", p["text.tertiary"]), ("Ok", p["signal.ok"])):
+        g[f"Diagnostic{lvl}"] = {"fg": col}
+        g[f"DiagnosticVirtualText{lvl}"] = {"fg": col, "bg": mix(p["bg.ground"], col, 0.08)}
+        g[f"DiagnosticUnderline{lvl}"] = {"sp": col, "undercurl": True}
+        g[f"DiagnosticSign{lvl}"] = {"fg": col}
+    ts = {"@comment": "comment", "@comment.documentation": "comment.doc", "@string": "string",
+          "@string.escape": "string.escape", "@string.regexp": "string.regex", "@string.special": "string.special",
+          "@character": "string", "@number": "number", "@number.float": "number", "@boolean": "boolean",
+          "@constant": "constant", "@constant.builtin": "constant", "@function": "function",
+          "@function.call": "function", "@function.method": "function", "@function.method.call": "function",
+          "@function.builtin": "function", "@constructor": "constructor", "@keyword": "keyword",
+          "@keyword.function": "keyword", "@keyword.return": "keyword", "@keyword.operator": "keyword",
+          "@operator": "operator", "@type": "type", "@type.builtin": "type", "@variable": "variable",
+          "@variable.parameter": "variable.parameter", "@variable.builtin": "variable.special",
+          "@variable.member": "property", "@property": "property", "@module": "namespace",
+          "@label": "label", "@punctuation": "punctuation", "@punctuation.bracket": "punctuation.bracket",
+          "@punctuation.delimiter": "punctuation.delimiter", "@punctuation.special": "punctuation.special",
+          "@tag": "tag", "@tag.attribute": "attribute", "@tag.delimiter": "punctuation",
+          "@attribute": "attribute", "@markup.heading": "title", "@markup.strong": "emphasis.strong",
+          "@markup.italic": "emphasis", "@markup.link.url": "link_uri", "@markup.link": "link_text",
+          "@markup.raw": "text.literal", "@markup.list": "punctuation.list_marker",
+          "@diff.plus": "diff.plus", "@diff.minus": "diff.minus"}
+    for grp, role in ts.items():
+        g[grp] = S(role)
+    g["@diff.delta"] = {"fg": p["signal.caution"]}
+    g["@lsp.type.function"] = {"link": "@function"}
+    g["@lsp.type.method"] = {"link": "@function.method"}
+    g["@lsp.type.type"] = {"link": "@type"}
+    g["@lsp.type.parameter"] = {"link": "@variable.parameter"}
+    g["@lsp.type.property"] = {"link": "@property"}
+    return g
+
+
+def lua_val(v):
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    return f'"{v}"'
+
+
+def build_neovim(ps):
+    for suffix in each_level():
+        for p in ps:
+            name = f"livery-{p['variant']}{suffix}"
+            out = [f"-- {HEADER.format(v=p['variant'] + suffix.replace('-', ' '), app='neovim')}",
+                   "vim.cmd('highlight clear')",
+                   "if vim.fn.exists('syntax_on') == 1 then vim.cmd('syntax reset') end",
+                   f"vim.o.background = '{'light' if p['is_light'] else 'dark'}'",
+                   f"vim.g.colors_name = '{name}'", "local hl = vim.api.nvim_set_hl", ""]
+            for grp, spec in nvim_groups(p).items():
+                body = ", ".join(f"{k} = {lua_val(v)}" for k, v in spec.items())
+                out.append(f'hl(0, "{grp}", {{ {body} }})')
+            out.append("")
+            out += [f'vim.g.terminal_color_{i} = "{c}"' for i, c in enumerate(p["ansi"])]
+            write(f"neovim/colors/{name}.lua", "\n".join(out) + "\n")
+
+
+# bat (tmTheme) and delta -------------------------------------------------------
+
+def xml(s):
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def tmtheme(p, name):
+    def d(pairs):
+        return "<dict>" + "".join(f"<key>{k}</key><string>{xml(v)}</string>" for k, v in pairs) + "</dict>"
+    general = [("background", p["bg.ground"]), ("foreground", p["text.body"]), ("caret", p["signal.select"]),
+               ("selection", p["selection"]), ("lineHighlight", alpha(p["text.primary"], 0.05)),
+               ("gutter", p["bg.ground"]), ("gutterForeground", p["text.tertiary"]),
+               ("findHighlight", alpha(p["signal.caution"], 0.4))]
+    items = [f"<dict><key>settings</key>{d(general)}</dict>"]
+    for role, scopes, col, style in scope_rules(p):
+        pairs = [("foreground", col)] + ([("fontStyle", style)] if style else [])
+        items.append(f"<dict><key>name</key><string>{role}</string><key>scope</key>"
+                     f"<string>{', '.join(scopes)}</string><key>settings</key>{d(pairs)}</dict>")
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
+            f'<!-- {HEADER.format(v=name, app="bat")} -->\n'
+            f'<plist version="1.0"><dict><key>name</key><string>{name}</string>'
+            f'<key>settings</key><array>\n' + "\n".join(items) + "\n</array></dict></plist>\n")
+
+
+def build_bat_delta(ps):
+    delta = [f"# {HEADER.format(v='all', app='delta')}",
+             "# include from ~/.gitconfig:  [include] path = /path/to/livery.gitconfig",
+             "# then pick one:  [delta] features = livery-dark", ""]
+    for suffix in each_level():
+        for p in ps:
+            name = f"livery-{p['variant']}{suffix}"
+            write(f"bat/{name}.tmTheme", tmtheme(p, name))
+            if suffix:
+                continue
+            g = p["bg.ground"]
+            delta += [f'[delta "{name}"]',
+                      f"    {'light' if p['is_light'] else 'dark'} = true",
+                      f"    syntax-theme = {name}",
+                      f'    plus-style = syntax "{mix(g, p["signal.ok"], 0.12)}"',
+                      f'    plus-emph-style = syntax "{mix(g, p["signal.ok"], 0.28)}"',
+                      f'    minus-style = syntax "{mix(g, p["signal.critical"], 0.12)}"',
+                      f'    minus-emph-style = syntax "{mix(g, p["signal.critical"], 0.28)}"',
+                      f'    line-numbers-plus-style = "{p["signal.ok"]}"',
+                      f'    line-numbers-minus-style = "{p["signal.critical"]}"',
+                      f'    line-numbers-zero-style = "{p["text.tertiary"]}"',
+                      f'    line-numbers-left-style = "{p["line.default"]}"',
+                      f'    line-numbers-right-style = "{p["line.default"]}"',
+                      f'    file-style = "{p["text.primary"]}" bold',
+                      f'    file-decoration-style = "{p["line.default"]}" ul',
+                      f'    hunk-header-style = file line-number syntax',
+                      f'    hunk-header-decoration-style = "{p["line.default"]}" box',
+                      f'    hunk-header-file-style = "{p["text.secondary"]}"',
+                      f'    hunk-header-line-number-style = "{p["text.tertiary"]}"',
+                      f'    commit-decoration-style = "{p["line.default"]}" box',
+                      ""]
+    write("delta/livery.gitconfig", "\n".join(delta))
+
+
+# btop ---------------------------------------------------------------------
+
+def build_btop(ps):
+    for p in ps:
+        low, mid, high = p["data.3"], p["signal.caution"], p["signal.critical"]
+        n1, n2, n3 = p["data.3"], p["data.2"], p["data.1"]
+        keys = {
+            "main_bg": p["bg.ground"], "main_fg": p["text.body"], "title": p["text.primary"],
+            "hi_fg": p["signal.select"], "selected_bg": p["bg.hover"], "selected_fg": p["text.primary"],
+            "inactive_fg": p["text.disabled"], "graph_text": p["text.tertiary"], "meter_bg": p["bg.control"],
+            "proc_misc": p["text.secondary"], "cpu_box": p["line.default"], "mem_box": p["line.default"],
+            "net_box": p["line.default"], "proc_box": p["line.default"], "div_line": p["line.default"],
+            # load and heat are signals: calm while low, caution then critical when they need you
+            "temp_start": low, "temp_mid": mid, "temp_end": high,
+            "cpu_start": low, "cpu_mid": mid, "cpu_end": high,
+            "used_start": low, "used_mid": mid, "used_end": high,
+            "process_start": low, "process_mid": mid, "process_end": high,
+            # the rest is data, so it stays neutral
+            "free_start": n1, "free_mid": n2, "free_end": n3,
+            "cached_start": n1, "cached_mid": n2, "cached_end": n3,
+            "available_start": n1, "available_mid": n2, "available_end": n3,
+            "download_start": n1, "download_mid": n2, "download_end": n3,
+            "upload_start": n1, "upload_mid": n2, "upload_end": n3,
+        }
+        out = [f"# {HEADER.format(v=p['variant'], app='btop')}"]
+        out += [f'theme[{k}]="{v}"' for k, v in keys.items()]
+        write(f"btop/livery-{p['variant']}.theme", "\n".join(out) + "\n")
+
+
+# fzf ----------------------------------------------------------------------
+
+def build_fzf(ps):
+    for p in ps:
+        c = {"fg": p["text.body"], "bg": p["bg.ground"], "hl": p["signal.caution"],
+             "fg+": p["text.primary"], "bg+": p["bg.hover"], "hl+": p["signal.caution"],
+             "info": p["text.tertiary"], "prompt": p["text.secondary"], "pointer": p["signal.select"],
+             "marker": p["signal.select"], "spinner": p["signal.select"], "header": p["text.tertiary"],
+             "border": p["line.default"], "label": p["text.secondary"], "query": p["text.primary"],
+             "gutter": p["bg.ground"], "separator": p["line.default"], "scrollbar": p["line.default"],
+             "selected-bg": mix(p["bg.ground"], p["signal.select"], 0.2)}
+        opts = ",".join(f"{k}:{v}" for k, v in c.items())
+        head = HEADER.format(v=p["variant"], app="fzf")
+        write(f"fzf/livery-{p['variant']}.sh",
+              f'# {head}\n# source from ~/.bashrc or ~/.zshrc\nexport FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS --color={opts}"\n')
+        write(f"fzf/livery-{p['variant']}.fish",
+              f'# {head}\n# source from ~/.config/fish/config.fish\nset -gx FZF_DEFAULT_OPTS "$FZF_DEFAULT_OPTS --color={opts}"\n')
+
+
+# firefox ------------------------------------------------------------------
+
+def build_firefox(ps):
+    for p in ps:
+        c = {
+            "frame": p["bg.panel"], "frame_inactive": p["bg.panel"],
+            "tab_background_text": p["text.tertiary"], "tab_text": p["text.primary"],
+            "tab_selected": p["bg.ground"], "tab_line": p["signal.select"], "tab_loading": p["signal.select"],
+            "toolbar": p["bg.ground"], "toolbar_text": p["text.body"],
+            "toolbar_field": p["bg.control"], "toolbar_field_text": p["text.primary"],
+            "toolbar_field_focus": p["bg.control"], "toolbar_field_text_focus": p["text.primary"],
+            "toolbar_field_border": p["line.default"], "toolbar_field_border_focus": p["signal.select"],
+            "toolbar_field_highlight": p["selection"], "toolbar_field_highlight_text": p["text.primary"],
+            "toolbar_top_separator": p["line.subtle"], "toolbar_bottom_separator": p["line.subtle"],
+            "toolbar_vertical_separator": p["line.default"],
+            "popup": p["bg.float"], "popup_text": p["text.primary"], "popup_border": p["line.default"],
+            "popup_highlight": p["bg.hover"], "popup_highlight_text": p["text.primary"],
+            "sidebar": p["bg.panel"], "sidebar_text": p["text.body"], "sidebar_border": p["line.subtle"],
+            "sidebar_highlight": p["bg.hover"], "sidebar_highlight_text": p["text.primary"],
+            "ntp_background": p["bg.ground"], "ntp_text": p["text.body"],
+            "icons": p["text.body"], "icons_attention": p["signal.select"],
+            "button_background_hover": alpha(p["text.primary"], 0.08),
+            "button_background_active": alpha(p["text.primary"], 0.14),
+        }
+        man = {"manifest_version": 2, "name": f"livery {p['variant']}", "version": "0.1.0",
+               "description": f"livery {p['variant']} for firefox",
+               "browser_specific_settings": {"gecko": {"id": f"livery-{p['variant']}@zathi.github.io"}},
+               "theme": {"colors": c},
+               "theme_experiment": None}
+        man.pop("theme_experiment")
+        write(f"firefox/livery-{p['variant']}/manifest.json", json.dumps(man, indent=2) + "\n")
+
+
 # report -----------------------------------------------------------------
 
 def report(ps):
@@ -488,6 +949,12 @@ def main():
     build_gtk(ps)
     build_luciole(ps)
     build_discord(ps)
+    build_vscode(ps)
+    build_neovim(ps)
+    build_bat_delta(ps)
+    build_btop(ps)
+    build_fzf(ps)
+    build_firefox(ps)
     (ROOT / "palette" / "contrast.md").write_text("# contrast on bg.ground (WCAG)\n\n" + report(ps) + "\n")
     print(report(ps))
 

@@ -1,0 +1,72 @@
+{
+  "name": "livery-theme",
+  "displayName": "livery",
+  "description": "livery colour themes",
+  "version": "0.1.0",
+  "publisher": "zathi",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zathi/livery-theme"
+  },
+  "engines": {
+    "vscode": "^1.70.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "label": "livery dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/livery-dark.json"
+      },
+      {
+        "label": "livery light",
+        "uiTheme": "vs",
+        "path": "./themes/livery-light.json"
+      },
+      {
+        "label": "livery high-contrast",
+        "uiTheme": "vs-dark",
+        "path": "./themes/livery-high-contrast.json"
+      },
+      {
+        "label": "livery night",
+        "uiTheme": "vs-dark",
+        "path": "./themes/livery-night.json"
+      },
+      {
+        "label": "livery oled",
+        "uiTheme": "vs-dark",
+        "path": "./themes/livery-oled.json"
+      },
+      {
+        "label": "livery dark quiet",
+        "uiTheme": "vs-dark",
+        "path": "./themes/livery-dark-quiet.json"
+      },
+      {
+        "label": "livery light quiet",
+        "uiTheme": "vs",
+        "path": "./themes/livery-light-quiet.json"
+      },
+      {
+        "label": "livery high-contrast quiet",
+        "uiTheme": "vs-dark",
+        "path": "./themes/livery-high-contrast-quiet.json"
+      },
+      {
+        "label": "livery night quiet",
+        "uiTheme": "vs-dark",
+        "path": "./themes/livery-night-quiet.json"
+      },
+      {
+        "label": "livery oled quiet",
+        "uiTheme": "vs-dark",
+        "path": "./themes/livery-oled-quiet.json"
+      }
+    ]
+  }
+}

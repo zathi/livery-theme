@@ -1,0 +1,51 @@
+{
+  "manifest_version": 2,
+  "name": "livery oled",
+  "version": "0.1.0",
+  "description": "livery oled for firefox",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "livery-oled@zathi.github.io"
+    }
+  },
+  "theme": {
+    "colors": {
+      "frame": "#000000",
+      "frame_inactive": "#000000",
+      "tab_background_text": "#8A8B90",
+      "tab_text": "#ECEAE4",
+      "tab_selected": "#000000",
+      "tab_line": "#A86BFF",
+      "tab_loading": "#A86BFF",
+      "toolbar": "#000000",
+      "toolbar_text": "#CFCDC6",
+      "toolbar_field": "#111113",
+      "toolbar_field_text": "#ECEAE4",
+      "toolbar_field_focus": "#111113",
+      "toolbar_field_text_focus": "#ECEAE4",
+      "toolbar_field_border": "#2A2B2F",
+      "toolbar_field_border_focus": "#A86BFF",
+      "toolbar_field_highlight": "#A86BFF47",
+      "toolbar_field_highlight_text": "#ECEAE4",
+      "toolbar_top_separator": "#141416",
+      "toolbar_bottom_separator": "#141416",
+      "toolbar_vertical_separator": "#2A2B2F",
+      "popup": "#000000",
+      "popup_text": "#ECEAE4",
+      "popup_border": "#2A2B2F",
+      "popup_highlight": "#1C1D20",
+      "popup_highlight_text": "#ECEAE4",
+      "sidebar": "#000000",
+      "sidebar_text": "#CFCDC6",
+      "sidebar_border": "#141416",
+      "sidebar_highlight": "#1C1D20",
+      "sidebar_highlight_text": "#ECEAE4",
+      "ntp_background": "#000000",
+      "ntp_text": "#CFCDC6",
+      "icons": "#CFCDC6",
+      "icons_attention": "#A86BFF",
+      "button_background_hover": "#ECEAE414",
+      "button_background_active": "#ECEAE424"
+    }
+  }
+}

@@ -13,13 +13,21 @@ App themes built on [livery](https://github.com/zathi/livery). Five variants, on
 | GTK 3, GTK 4, libadwaita | `themes/gtk/livery-<variant>/` | copy `gtk-3.0/gtk.css` and `gtk-4.0/gtk.css` into `~/.config/` |
 | Luciole | `themes/luciole/livery-<variant>.toml` | copy to `~/.config/luciole/colors.toml` |
 | Discord (system24) | `themes/discord/livery-<variant>.theme.css` | put in your Vencord or BetterDiscord themes folder |
+| VS Code | `themes/vscode/` | copy the folder to `~/.vscode/extensions/livery-theme`, restart, then pick `livery dark` (or `livery dark quiet`) |
+| Neovim | `themes/neovim/` | add the folder to your runtimepath (lazy.nvim: `{ dir = "/path/to/themes/neovim" }`), then `:colorscheme livery-dark` |
+| bat | `themes/bat/livery-<variant>.tmTheme` | copy to `$(bat --config-dir)/themes/`, run `bat cache --build`, then `--theme=livery-dark` |
+| delta | `themes/delta/livery.gitconfig` | include it in `~/.gitconfig` and set `features = livery-dark` under `[delta]` (needs the bat theme) |
+| fzf | `themes/fzf/livery-<variant>.sh` or `.fish` | source it from your shell config |
+| btop | `themes/btop/livery-<variant>.theme` | copy to `~/.config/btop/themes/`, then pick it in options |
+| Firefox | `themes/firefox/livery-<variant>/` | `about:debugging` > load temporary add-on > `manifest.json`. A permanent install needs the add-on signed on addons.mozilla.org |
 
 ## How colour works here
 
 livery's rule is that colour is a flag: red critical, yellow caution, green ok, blue information, purple selection and focus. The themes keep it.
 
 - Code gets a faint hue for context: functions lean blue, types lean purple, strings lean green, numbers lean amber. Keywords are bright and bold, comments and punctuation are quiet. Full strength colour is kept for errors, warnings, diffs, links and selection, so a flag still stands out. Every syntax colour passes 4.5:1.
-- Editors also ship a quiet version, for people who want code in neutrals only.
+- Editors (Zed, VS Code, Neovim, bat) also ship a quiet version, for people who want code in neutrals only.
+- In btop, load and heat are signals: calm while low, caution then critical when they need you. Everything else there is data and stays neutral.
 - Purple is the cursor, the focus ring and the selection, everywhere.
 - The main button is neutral (chalk on asphalt), like in livery.
 - Terminals need 16 colours. The normal ones are livery's flags, the bright ones are livery's high contrast flags, and cyan, the one colour livery has no flag for, sits halfway between ok and info.

@@ -1,0 +1,51 @@
+{
+  "manifest_version": 2,
+  "name": "livery light",
+  "version": "0.1.0",
+  "description": "livery light for firefox",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "livery-light@zathi.github.io"
+    }
+  },
+  "theme": {
+    "colors": {
+      "frame": "#F6F5F1",
+      "frame_inactive": "#F6F5F1",
+      "tab_background_text": "#56575C",
+      "tab_text": "#0B0B0C",
+      "tab_selected": "#ECEAE4",
+      "tab_line": "#6A2FCC",
+      "tab_loading": "#6A2FCC",
+      "toolbar": "#ECEAE4",
+      "toolbar_text": "#2A2B2F",
+      "toolbar_field": "#DCDAD3",
+      "toolbar_field_text": "#0B0B0C",
+      "toolbar_field_focus": "#DCDAD3",
+      "toolbar_field_text_focus": "#0B0B0C",
+      "toolbar_field_border": "#A9A79F",
+      "toolbar_field_border_focus": "#6A2FCC",
+      "toolbar_field_highlight": "#6A2FCC47",
+      "toolbar_field_highlight_text": "#0B0B0C",
+      "toolbar_top_separator": "#D2D0C8",
+      "toolbar_bottom_separator": "#D2D0C8",
+      "toolbar_vertical_separator": "#A9A79F",
+      "popup": "#FBFAF7",
+      "popup_text": "#0B0B0C",
+      "popup_border": "#A9A79F",
+      "popup_highlight": "#D2D0C8",
+      "popup_highlight_text": "#0B0B0C",
+      "sidebar": "#F6F5F1",
+      "sidebar_text": "#2A2B2F",
+      "sidebar_border": "#D2D0C8",
+      "sidebar_highlight": "#D2D0C8",
+      "sidebar_highlight_text": "#0B0B0C",
+      "ntp_background": "#ECEAE4",
+      "ntp_text": "#2A2B2F",
+      "icons": "#2A2B2F",
+      "icons_attention": "#6A2FCC",
+      "button_background_hover": "#0B0B0C14",
+      "button_background_active": "#0B0B0C24"
+    }
+  }
+}
