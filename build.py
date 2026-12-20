@@ -930,6 +930,107 @@ def build_firefox(ps):
         write(f"firefox/livery-{p['variant']}/manifest.json", json.dumps(man, indent=2) + "\n")
 
 
+# compositors ------------------------------------------------------------------
+# focus is purple, attention is red, everything else is a quiet line
+
+
+def build_niri(ps):
+    for p in ps:
+        kdl = f"""// {HEADER.format(v=p['variant'], app='niri')}
+// niri 25.11+: put `include "livery-{p['variant']}.kdl"` at the end of ~/.config/niri/config.kdl
+// older niri: paste these blocks into your config
+
+layout {{
+    background-color "{p['bg.ground']}"
+
+    focus-ring {{
+        active-color "{p['signal.select']}"
+        inactive-color "{p['line.default']}"
+        urgent-color "{p['signal.critical']}"
+    }}
+
+    border {{
+        active-color "{p['signal.select']}"
+        inactive-color "{p['line.default']}"
+        urgent-color "{p['signal.critical']}"
+    }}
+
+    shadow {{
+        color "#00000070"
+    }}
+
+    tab-indicator {{
+        active-color "{p['signal.select']}"
+        inactive-color "{p['line.default']}"
+        urgent-color "{p['signal.critical']}"
+    }}
+
+    insert-hint {{
+        color "{alpha(p['signal.select'], 0.5)}"
+    }}
+}}
+
+overview {{
+    backdrop-color "{p['bg.panel']}"
+}}
+"""
+        write(f"niri/livery-{p['variant']}.kdl", kdl)
+
+
+def hypr_colors(p):
+    r = lambda c, a=1.0: f"rgba({c.lstrip('#').upper()}{round(a * 255):02X})"
+    return {
+        "general.col.active_border": r(p["signal.select"]),
+        "general.col.inactive_border": r(p["line.default"]),
+        "general.col.nogroup_border": r(p["line.default"]),
+        "general.col.nogroup_border_active": r(p["signal.select"]),
+        "decoration.shadow.color": r("#000000", 0.44),
+        "decoration.shadow.color_inactive": r("#000000", 0.28),
+        "group.col.border_active": r(p["signal.select"]),
+        "group.col.border_inactive": r(p["line.default"]),
+        "group.col.border_locked_active": r(p["text.primary"]),
+        "group.col.border_locked_inactive": r(p["line.default"]),
+        "group.groupbar.col.active": r(p["signal.select"]),
+        "group.groupbar.col.inactive": r(p["bg.control"]),
+        "group.groupbar.col.locked_active": r(p["text.primary"]),
+        "group.groupbar.col.locked_inactive": r(p["bg.control"]),
+        "group.groupbar.text_color": r(p["text.primary"]),
+        "group.groupbar.text_color_inactive": r(p["text.secondary"]),
+        "misc.background_color": r(p["bg.ground"]),
+    }
+
+
+def build_hyprland(ps):
+    for p in ps:
+        c = hypr_colors(p)
+        v = p["variant"]
+        # lua (hyprland 0.55+)
+        lua = [f"-- {HEADER.format(v=v, app='hyprland')}",
+               f"-- copy to ~/.config/hypr/livery-{v}.lua and add require(\"livery-{v}\") to hyprland.lua",
+               "-- misc.background_color shows only with misc.disable_hyprland_logo = true", "",
+               "hl.config({"]
+        lua += [f'    ["{k}"] = "{val}",' for k, val in c.items()]
+        lua += ["})", ""]
+        write(f"hyprland/livery-{v}.lua", "\n".join(lua))
+        # hyprlang (before 0.55)
+        conf = [f"# {HEADER.format(v=v, app='hyprland (before 0.55)')}",
+                f"# copy to ~/.config/hypr/ and add `source = ~/.config/hypr/livery-{v}.conf` to hyprland.conf", ""]
+        sections = {}
+        for k, val in c.items():
+            parts = k.split(".")
+            sec = parts[0]
+            key = ".".join(parts[1:])
+            if sec == "decoration":
+                sec, key = "decoration:shadow", parts[2]
+            if sec == "group" and parts[1] == "groupbar":
+                sec, key = "group:groupbar", ".".join(parts[2:])
+            sections.setdefault(sec, []).append((key, val))
+        for sec, items in sections.items():
+            for key, val in items:
+                conf.append(f"{sec.replace(':', ':')}:{key} = {val}")
+        write(f"hyprland/livery-{v}.conf", "\n".join(conf) + "\n")
+
+
 # report -----------------------------------------------------------------
 
 def report(ps):
@@ -955,6 +1056,8 @@ def main():
     build_btop(ps)
     build_fzf(ps)
     build_firefox(ps)
+    build_niri(ps)
+    build_hyprland(ps)
     (ROOT / "palette" / "contrast.md").write_text("# contrast on bg.ground (WCAG)\n\n" + report(ps) + "\n")
     print(report(ps))
 

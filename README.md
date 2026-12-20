@@ -20,6 +20,8 @@ App themes built on [livery](https://github.com/zathi/livery). Five variants, on
 | fzf | `themes/fzf/livery-<variant>.sh` or `.fish` | source it from your shell config |
 | btop | `themes/btop/livery-<variant>.theme` | copy to `~/.config/btop/themes/`, then pick it in options |
 | Firefox | `themes/firefox/livery-<variant>/` | `about:debugging` > load temporary add-on > `manifest.json`. A permanent install needs the add-on signed on addons.mozilla.org |
+| niri | `themes/niri/livery-<variant>.kdl` | niri 25.11+: copy to `~/.config/niri/` and add `include "livery-dark.kdl"` at the end of `config.kdl`. Older niri: paste the blocks |
+| Hyprland | `themes/hyprland/livery-<variant>.lua` (0.55+) or `.conf` (older) | copy to `~/.config/hypr/`, then `require("livery-dark")` in `hyprland.lua`, or `source = ~/.config/hypr/livery-dark.conf` |
 
 ## How colour works here
 
@@ -27,6 +29,7 @@ livery's rule is that colour is a flag: red critical, yellow caution, green ok, 
 
 - Code gets a faint hue for context: functions lean blue, types lean purple, strings lean green, numbers lean amber. Keywords are bright and bold, comments and punctuation are quiet. Full strength colour is kept for errors, warnings, diffs, links and selection, so a flag still stands out. Every syntax colour passes 4.5:1.
 - Editors (Zed, VS Code, Neovim, bat) also ship a quiet version, for people who want code in neutrals only.
+- In niri and Hyprland the focused window is purple, a window asking for you is red, and everything else is a quiet line.
 - In btop, load and heat are signals: calm while low, caution then critical when they need you. Everything else there is data and stays neutral.
 - Purple is the cursor, the focus ring and the selection, everywhere.
 - The main button is neutral (chalk on asphalt), like in livery.
