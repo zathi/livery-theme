@@ -1,6 +1,6 @@
 # livery-theme
 
-App themes built on [livery](https://github.com/mathiasdavilaa/livery). Five variants, one source: dark, light, high-contrast, night and oled.
+App themes built on [livery](https://github.com/zathi/livery). Five variants, one source: dark, light, high-contrast, night and oled.
 
 ![livery-theme preview](preview.png)
 

@@ -409,7 +409,7 @@ def build_discord(ps):
  * @description livery {p['variant']} for discord, a flavor of system24 by refact0r
  * @author mathiasdavilaa
  * @version 0.1.0
- * @source https://github.com/mathiasdavilaa/livery-theme
+ * @source https://github.com/zathi/livery-theme
 */
 
 /* {HEADER.format(v=p['variant'], app='discord')} */
