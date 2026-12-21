@@ -153,6 +153,18 @@
         return null;
     }
 
+    /* livery's type scale in the client: mono label 11, caption 12, body 13,
+       title 14, section 18. Steam's pixel sizes go to the nearest step;
+       display sizes (22 px and up) stay as they are */
+    const TYPE = !/^https?:$/.test(location.protocol);
+    function scale(value) {
+        const m = value.match(/^(\d+(?:\.\d+)?)px$/);
+        if (!m) return value;
+        const px = parseFloat(m[1]);
+        const step = px < 11.5 ? 11 : px < 12.5 ? 12 : px < 13.5 ? 13 : px < 16.5 ? 14 : px < 22 ? 18 : px;
+        return step === px ? value : step + "px";
+    }
+
     // a fetched copy resolves url() against the page, not the sheet: put the
     // sheet's address back on any image that comes along with a colour
     let base = null;
@@ -175,6 +187,7 @@
             const important = style.getPropertyPriority(prop) ? " !important" : "";
             const r = role(prop);
             let next = value;
+            if (prop === "font-size" && TYPE) next = scale(value);
             if (r && /rgb|#|white|black/i.test(value)) {
                 next = unwhite(value.replace(COLOUR, (m) => map(m, r) ?? m));
             }
@@ -188,10 +201,31 @@
         return changed ? out.join("; ") : "";
     }
 
+    /* car number: every move Steam makes takes 330 ms on livery's curve.
+       a transition of up to 1.2 s gets livery's length and easing; steps
+       and longer ones stay Steam's. written apart, so the racing details
+       switch can take it away, and only where motion is welcome */
+    const CLIENT = !/^https?:$/.test(location.protocol);
+    const EASE = "cubic-bezier(0.2, 0.9, 0.1, 1)";
+    const seconds = (t) => t.endsWith("ms") ? parseFloat(t) / 1000 : parseFloat(t);
+    function motion(style) {
+        const duration = style.getPropertyValue("transition-duration");
+        if (!duration || !CLIENT) return "";
+        const times = duration.split(",").map((t) => t.trim());
+        if (!times.some((t) => seconds(t) > 0 && seconds(t) <= 1.2)) return "";
+        const next = times.map((t) => seconds(t) > 0 && seconds(t) <= 1.2 ? "330ms" : t).join(", ");
+        const easing = (style.getPropertyValue("transition-timing-function") || "ease").split(/,(?![^(]*\))/)
+            .map((e) => /steps|step-/.test(e) ? e.trim() : EASE).join(", ");
+        return `transition-duration: ${next} !important; transition-timing-function: ${easing} !important`;
+    }
+
+    let moves = "";
     function rules(list) {
         let css = "";
         for (const rule of list) {
             if (rule.type === CSSRule.STYLE_RULE) {
+                const move = motion(rule.style);
+                if (move) moves += `${rule.selectorText} { ${move} }\n`;
                 focus = /focus/i.test(rule.selectorText);
                 const body = recolour(rule.style, false);
                 focus = false;
@@ -231,7 +265,7 @@
             if (!list) {
                 // a sheet from Valve's CDN can't be read across origins, but the
                 // page's own host serves the same file. theme files are skipped
-                if (!node.href || !/steamstatic\.com$/.test(new URL(node.href).hostname)) { cache.set(key, ""); return; }
+                if (!node.href || !/steamstatic\.com$/.test(new URL(node.href).hostname)) { cache.set(key, null); return; }
                 const url = new URL(node.href);
                 fetch(location.origin + url.pathname + url.search, { credentials: "omit" })
                     .then((r) => r.ok ? r : fetch(node.href, { mode: "cors", credentials: "omit" }))
@@ -240,23 +274,41 @@
                         const copy = new CSSStyleSheet();
                         copy.replaceSync(text);
                         base = node.href;
-                        try { cache.set(key, rules(copy.cssRules)); } finally { base = null; }
+                        try { moves = ""; cache.set(key, { css: rules(copy.cssRules), moves }); } finally { base = null; }
                         done.delete(node);
                         translate(node);
                     })
-                    .catch(() => cache.set(key, ""));
+                    .catch(() => cache.set(key, null));
                 return;
             }
-            css = rules(list);
+            moves = "";
+            css = { css: rules(list), moves };
             if (cache.size > 400) cache.clear();
             cache.set(key, css);
         }
-        if (!css) return;
-        const style = node.ownerDocument.createElement("style");
-        style.dataset.livery = "palette";
-        style.textContent = css;
-        node.after(style);
+        if (!css || (!css.css && !css.moves)) return;
+        let after = node;
+        if (css.css) {
+            const style = node.ownerDocument.createElement("style");
+            style.dataset.livery = "palette";
+            style.textContent = css.css;
+            after.after(style);
+            after = style;
+        }
+        if (css.moves) {
+            const style = node.ownerDocument.createElement("style");
+            style.dataset.livery = "motion";
+            style.textContent = `@media (prefers-reduced-motion: no-preference) {\n${css.moves}}\n`;
+            style.disabled = !racing();
+            after.after(style);
+        }
     }
+
+    const racing = () => getComputedStyle(document.documentElement).getPropertyValue("--livery-steam-motion").trim() === "on";
+    setInterval(() => {
+        const on = racing();
+        for (const style of document.querySelectorAll('style[data-livery="motion"]')) if (style.disabled === on) style.disabled = !on;
+    }, 2000);
 
     function scan() {
         for (const node of document.querySelectorAll('link[rel="stylesheet"], style')) {

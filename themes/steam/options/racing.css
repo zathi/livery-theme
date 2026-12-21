@@ -62,19 +62,6 @@ html[data-livery-offline] body::before {
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-/* chequer: a finished download gets a small chequered mark, nothing more */
-.DownloadsPage .SectionItem[data-livery-done] .DetailsAndType::before,
-.DownloadsPage .SectionItem:has(.PlayButtonContainer) .DetailsAndType::before {
-    content: "";
-    display: inline-block;
-    width: 10px;
-    height: 10px;
-    margin-right: 8px;
-    vertical-align: -1px;
-    background: conic-gradient(var(--livery-text-primary) 25%, transparent 0 50%, var(--livery-text-primary) 0 75%, transparent 0) 0 0 / 5px 5px;
-    border: 1px solid var(--livery-text-primary);
-}
-
 /* five lights: pressing Play turns the key into the gantry. five red points
    light one by one inside it, 200 ms apart, all go out together, then the key
    is lit green until the game runs. js/livery.js adds the gantry */
@@ -117,65 +104,47 @@ html[data-livery-offline] body::before {
 .AppDetailsMain .PlayBar .PlayButtonContainer.livery-lit.livery-lit * :is(svg, path, polygon),
 .AppDetailsMain .PlayBar .PlayButtonContainer.livery-lit .ButtonText { color: var(--livery-text-primary) !important; }
 
-/* heartbeat: a running game's point in the library list beats, slowly */
+/* heartbeat: a running game's point in the library list beats in a double
+   pulse at 60 bpm: lub 120 ms, a 140 ms gap, dub 120 ms, then rest */
 .LeftListSizableContainer .Running > .GameListEntryContainer::after {
     content: "";
     position: absolute;
     right: 10px;
     top: 50%;
-    width: 6px;
-    height: 6px;
-    margin-top: -3px;
+    width: 8px;
+    height: 8px;
+    margin-top: -4px;
     border-radius: 50%;
     background: var(--livery-signal-ok);
     box-shadow: 0 0 4px color-mix(in srgb, var(--livery-signal-ok) 18%, transparent);
-    animation: livery-beat 1.2s linear infinite;
+    animation: livery-beat 1s linear infinite;
     pointer-events: none;
 }
 
-/* lub, dub, rest: opacity only */
 @keyframes livery-beat {
-    0%, 100% { opacity: 0.45; }
-    10% { opacity: 1; }
-    21% { opacity: 0.6; }
-    31% { opacity: 0.9; }
-    50% { opacity: 0.45; }
+    0% { transform: scale(1); opacity: 0.85; }
+    6% { transform: scale(1.35); opacity: 1; }
+    12% { transform: scale(1); opacity: 0.9; }
+    26% { transform: scale(1); opacity: 0.9; }
+    32% { transform: scale(1.2); opacity: 0.95; }
+    38%, 100% { transform: scale(1); opacity: 0.85; }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .LeftListSizableContainer .Running > .GameListEntryContainer::after { animation: none !important; opacity: 1; }
 }
 
-/* sectors: an achievement bar is three segments with gaps, chalk. 100% stays chalk */
-.Columns.Columns.Columns:has(> .Unlocked) {
-    height: 4px !important;
-    border-radius: 2px !important;
-    -webkit-mask: linear-gradient(90deg, #000 0 calc(33.333% - 2px), transparent 0 calc(33.333% + 1px),
-        #000 0 calc(66.666% - 1px), transparent 0 calc(66.666% + 2px), #000 0);
-}
-
-/* timing tower: friends in a game rise to the top of their group, tight
-   rows, the game in mono. Steam's groups, order and collapse stay its own */
-.friendGroup .groupList { display: flex !important; flex-direction: column; }
-.friendGroup .groupList > .friendCategoryContainer:has(> .friend.ingame) { order: -1; }
-.friend.ingame { min-height: 0 !important; height: 36px !important; }
-.friend.ingame .gameName {
-    color: var(--livery-text-secondary) !important;
-    font-family: "Geist Mono", ui-monospace, monospace !important;
-    font-size: 11px !important;
-}
-
-/* personal best: the last session was this game's longest. a purple point */
-.AppDetailsMain .PlayBar .LastPlayed[data-livery-best] > :first-child::after {
-    content: "";
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    margin-left: 6px;
+/* personal best: the last session was this game's longest. its length in
+   green, and the gap to the best before it beside it, in mono */
+.livery-pb {
+    display: inline-flex;
+    gap: 6px;
+    margin-left: 8px;
+    font: 400 11px/1 "Geist Mono", ui-monospace, monospace;
     vertical-align: 1px;
-    border-radius: 50%;
-    background: var(--livery-signal-select);
 }
+.livery-pb .livery-time { font-weight: 400; color: var(--livery-signal-ok); }
+.livery-pb .livery-gap { color: var(--livery-text-secondary); }
 
 /* garage 56: a game on a beta branch carries a small chip by its name */
 [data-livery-beta]::after,
@@ -192,19 +161,6 @@ html[data-livery-offline] body::before {
 
 span[data-livery-beta]::after { margin-left: 6px; vertical-align: 1px; }
 .AppDetailsMain .PlayBar .StatusAndStats[data-livery-beta]::before { align-self: center; margin-right: 12px; }
-
-/* purple: a rare achievement (5% or fewer players) gets a purple point */
-[data-livery-purple] { position: relative; }
-[data-livery-purple]::after {
-    content: "";
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--livery-signal-select);
-}
 
 /* position lights: up to three blue bars count what waits in the queue */
 [data-livery-queue]::after {
@@ -229,3 +185,209 @@ span[data-livery-beta]::after { margin-left: 6px; vertical-align: 1px; }
     background: color-mix(in srgb, var(--livery-signal-critical) 70%, transparent);
     pointer-events: none;
 }
+
+/* chequer: a download that just finished shows a thin chequered strip
+   along its card, once, for two seconds. never on a progress bar */
+.DownloadsPage .SectionItem.livery-chequer { position: relative; }
+.DownloadsPage .SectionItem.livery-chequer::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 10px;
+    border-radius: 0 0 var(--livery-radius-control-l) var(--livery-radius-control-l);
+    background: conic-gradient(var(--livery-text-primary) 25%, var(--livery-bg-ground) 0 50%, var(--livery-text-primary) 0 75%, var(--livery-bg-ground) 0) 0 0 / 10px 10px;
+    pointer-events: none;
+    animation: livery-chequer 2s steps(1, end) forwards;
+}
+@keyframes livery-chequer { 99% { opacity: 1; } 100% { opacity: 0; } }
+
+/* yellow sector: how long the update took, in mono. slower than the
+   update before it, the time is yellow; faster stays neutral */
+.livery-took {
+    display: block;
+    text-align: right;
+    margin-top: 2px;
+    font: 400 11px/14px "Geist Mono", ui-monospace, monospace;
+    color: var(--livery-text-tertiary);
+}
+.livery-took.livery-slower { color: var(--livery-signal-caution); }
+
+/* shift lights: the download meters are six strokes. a meter at its limit
+   flashes blue once. the strokes take the place of Steam's small legend glyph */
+.DownloadsPage .LegendBox:has(> .livery-shift) {
+    display: inline-flex !important;
+    align-items: flex-end;
+    width: auto !important;
+    height: auto !important;
+    background: none !important;
+    border: none !important;
+}
+.DownloadsPage .LegendBox:has(> .livery-shift) > :not(.livery-shift) { display: none !important; }
+.livery-shift {
+    display: inline-flex;
+    gap: 1px;
+    height: 9px;
+    margin-right: 6px;
+    vertical-align: -1px;
+}
+.livery-shift i {
+    width: 2px;
+    height: 100%;
+    border-radius: 1px;
+    background: var(--livery-line-default);
+}
+.livery-shift i.on { background: var(--livery-text-primary); }
+.livery-shift.livery-flash i { animation: livery-shift 600ms steps(1, end) 1; }
+@keyframes livery-shift { 0% { background: var(--livery-signal-ask); } 50% { background: var(--livery-line-default); } }
+
+/* team radio: an empty list says it in two words */
+.DownloadsPage .EmptyTransfers .Text[data-livery-radio],
+.NotificationsMenu .EmptyNotificationsTitle {
+    font-size: 0 !important;
+}
+.DownloadsPage .EmptyTransfers .Text[data-livery-radio]::after,
+.NotificationsMenu .EmptyNotificationsTitle::after {
+    content: "Simply lovely.";
+    font-size: 13px;
+    color: var(--livery-text-secondary);
+}
+.NotificationsMenu .EmptyNotificationsBody { display: none !important; }
+
+/* tear-off: Clear All on Completed peels the list away from its corner
+   like one film, 330 ms, then Steam clears it */
+.livery-tearoff {
+    animation: livery-tearoff var(--livery-duration-morph, 330ms) cubic-bezier(0.2, 0.9, 0.1, 1) forwards;
+    transform-origin: 100% 0;
+    pointer-events: none;
+}
+.DownloadsPage .Section:has(> .livery-tearoff) { overflow: clip !important; }
+@keyframes livery-tearoff {
+    0% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); transform: none; }
+    100% { clip-path: polygon(100% 0, 100% 0, 100% 0, 100% 0); transform: translate(12px, -8px) rotate(2deg); opacity: 0.6; }
+}
+
+/* timing tower: Settings, Storage, sorted by size. the leader keeps its
+   size; the rows below show their gap to it, in mono. hover shows the size */
+.AppSize[data-livery-gap] { font-size: 0 !important; }
+.AppSize[data-livery-gap]::after {
+    content: attr(data-livery-gap);
+    font: 400 12px "Geist Mono", ui-monospace, monospace;
+    color: var(--livery-text-secondary);
+}
+.AppBody:hover .AppSize[data-livery-gap] { font-size: inherit !important; }
+.AppBody:hover .AppSize[data-livery-gap]::after { content: none; }
+.AppBody.livery-up .AppName::before {
+    content: "\25B2";
+    margin-right: 6px;
+    font-size: 9px;
+    vertical-align: 1px;
+    color: var(--livery-text-secondary);
+    animation: livery-up 3s steps(1, end) forwards;
+}
+@keyframes livery-up { 99% { opacity: 1; } 100% { opacity: 0; } }
+
+/* P1: the library sorted by hours played. the three most played carry
+   their place, in mono, at the top of the cover */
+.LibraryItemBox[data-livery-p]::after {
+    content: attr(data-livery-p);
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    z-index: 3;
+    padding: 0 5px;
+    font: 500 11px/18px "Geist Mono", ui-monospace, monospace;
+    color: #ECEAE4; /* on cover art: dark glass and chalk in every variant */
+    background: rgba(11, 11, 12, 0.72);
+    border-radius: var(--livery-radius-key);
+    pointer-events: none;
+}
+
+/* delta: play time gained since the last visit, signed, in mono, no colour */
+.livery-delta {
+    margin-left: 6px;
+    font: 400 11px "Geist Mono", ui-monospace, monospace;
+    color: var(--livery-text-secondary);
+}
+
+/* noted: a Steam Cloud conflict reads through three plain states */
+.PlayBarCloudStatusContainer .LastPlayedInfo[data-livery-noted] { font-size: 0 !important; }
+.PlayBarCloudStatusContainer .LastPlayedInfo[data-livery-noted] > * { font-size: 0 !important; }
+.PlayBarCloudStatusContainer .LastPlayedInfo[data-livery-noted]::after {
+    content: attr(data-livery-noted);
+    font-size: 12px;
+    color: var(--livery-text-body);
+}
+
+/* kerbs: pushing on past either end of a slider grows a red and white kerb
+   at that end with the overshoot, up to 12 px; it springs back on release */
+.SliderControlAndNotches .SliderControl { overflow: visible !important; }
+.SliderControlAndNotches[data-livery-kerb] .SliderControl::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: var(--livery-kerb, 0px);
+    height: 6px;
+    margin-top: -3px;
+    border-radius: 2px;
+    background: repeating-linear-gradient(90deg, var(--livery-signal-critical) 0 3px, var(--livery-text-primary) 0 6px);
+    transition: width 180ms var(--livery-easing-default, ease-out);
+    pointer-events: none;
+}
+.SliderControlAndNotches[data-livery-kerb="end"] .SliderControl::after { left: calc(100% + 3px); }
+.SliderControlAndNotches[data-livery-kerb="start"] .SliderControl::after { right: calc(100% + 3px); background-position: right; }
+
+/* 24 hours: the auto-update window as a ruler of 24 ticks. hours in the
+   window are lit, the current hour fills with its minutes and is double
+   width, and the 16:00 tick is yellow */
+.livery-ruler {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 12px;
+    margin: 12px 10px 4px;
+}
+.livery-ruler i {
+    width: 2px;
+    height: 8px;
+    border-radius: 1px;
+    background: var(--livery-line-default);
+}
+.livery-ruler i.major { height: 12px; }
+.livery-ruler i.lit { background: var(--livery-text-primary); }
+.livery-ruler i.now { width: 4px; background: linear-gradient(to top, var(--livery-text-primary) var(--livery-fill, 0%), var(--livery-line-default) 0); }
+.livery-ruler i.now:not(.lit) { background: linear-gradient(to top, var(--livery-text-tertiary) var(--livery-fill, 0%), var(--livery-line-default) 0); }
+.livery-ruler i.sixteen { background: var(--livery-signal-caution) !important; }
+
+/* one dot a year: on 30 September every date carries a tiny orange point */
+html[data-livery-dot] [data-livery-date]::after {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    margin-left: 5px;
+    vertical-align: 2px;
+    border-radius: 50%;
+    background: #FF6A13;
+    pointer-events: none;
+}
+
+/* the point keeps to its date, ahead of a personal best that follows it */
+html[data-livery-dot] [data-livery-date]:has(> .livery-pb)::after { content: none; }
+html[data-livery-dot] [data-livery-date] > .livery-pb::before {
+    content: "";
+    align-self: center;
+    width: 4px;
+    height: 4px;
+    margin: 0 2px 0 -3px;
+    border-radius: 50%;
+    background: #FF6A13;
+}
+
+/* oranje: the last weekend of August, red turns orange for three days */
+html[data-livery-oranje]:root:root { --livery-signal-critical: #FF6A13; }
+
+/* car number: every move takes 330 ms on livery's curve. js/palette.js
+   writes Steam's own transitions to the same; reduced motion keeps none */
+:root { --livery-steam-quick: var(--livery-duration-morph, 330ms); --livery-steam-motion: on; }

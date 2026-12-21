@@ -1,0 +1,8 @@
+{
+  "$schema": "https://raw.githubusercontent.com/SteamClientHomebrew/Millennium/main/src/sys/plugin-schema.json",
+  "name": "livery-stint",
+  "common_name": "livery stint",
+  "description": "After two hours of one game without a break, one quiet system notification: 2 h straight: stretch? Once per session. Part of livery for Steam.",
+  "version": "0.1.0",
+  "backendType": "lua"
+}

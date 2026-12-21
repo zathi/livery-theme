@@ -64,7 +64,17 @@ in
         muted: a faint hue for context. quiet: neutrals only.
       '';
     };
-  } // lib.genAttrs apps appOption;
+  } // lib.recursiveUpdate (lib.genAttrs apps appOption) {
+    steam.stint.enable = mkOption {
+      type = types.bool;
+      default = false;
+      description = ''
+        Whether to install livery stint, the Millennium plugin that sends one
+        system notification after two hours of one game. Enable it once in
+        Millennium's plugin list after the switch.
+      '';
+    };
+  };
 
   config = mkMerge [
     (mkIf cfg.zed.enable {
@@ -146,6 +156,11 @@ in
     (mkIf cfg.steam.enable {
       # millennium reads themes from here; pick "livery" and its variant in Millennium's settings
       home.file.".steam/steam/millennium/themes/livery".source = "${themes}/steam";
+    })
+
+    (mkIf (cfg.steam.enable && cfg.steam.stint.enable) {
+      # millennium's plugin folder on Linux; switch the plugin on in Millennium's settings
+      xdg.dataFile."millennium/plugins/livery-stint".source = "${livery}/plugins/livery-stint";
     })
 
     (mkIf cfg.hyprland.enable {

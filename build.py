@@ -1104,6 +1104,19 @@ def build_steam(ps):
     write("steam/skin.json", json.dumps(skin, indent=4) + "\n")
 
 
+def build_stint():
+    """the max stint plugin: frontend/stint.js wrapped in Millennium's plugin
+    loader (the same code its build tool emits), into .millennium/Dist"""
+    src = ROOT / "plugins" / "livery-stint"
+    front = src / "frontend"
+    body = (front / "stint.js").read_text().replace("export default async function main()", "const main = async function ()")
+    head = (front / "millennium-head.js").read_text().replace("__NAME__", "livery-stint")
+    tail = (front / "millennium-tail.js").read_text()
+    dist = src / ".millennium" / "Dist"
+    dist.mkdir(parents=True, exist_ok=True)
+    (dist / "index.js").write_text(head + "let PluginEntryPointMain=function(){" + body + "\nreturn {default:main};\n" + tail)
+
+
 # report -----------------------------------------------------------------
 
 def report(ps):
@@ -1132,6 +1145,7 @@ def main():
     build_niri(ps)
     build_hyprland(ps)
     build_steam(ps)
+    build_stint()
     (ROOT / "palette" / "contrast.md").write_text("# contrast on bg.ground (WCAG)\n\n" + report(ps) + "\n")
     print(report(ps))
 

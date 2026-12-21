@@ -362,6 +362,7 @@ button.DialogButton,
     border-radius: var(--livery-radius-control) !important;
     box-shadow: none !important;
     min-height: var(--livery-size-height-default);
+    box-sizing: border-box !important; /* the min height counts the padding, or a 32 px key grows to 50 */
     font-weight: 500 !important;
     transition: background-color var(--livery-steam-quick) linear, color var(--livery-steam-quick) linear;
 }
@@ -812,31 +813,39 @@ html.livery-clear .ContextMenuPopupBody .contextMenu {
 .Field .EntryLabel { color: var(--livery-text-secondary) !important; }
 .Field .EntryValue { color: var(--livery-text-body) !important; }
 
-/* ---- Progress: three sectors, chalk ---- */
-
-:is(.ProgressBar, .ProgressPercentageAndBar [class*="Bar"]) {
-    background: var(--livery-line-subtle) !important;
-    border-radius: var(--livery-radius-pill) !important;
+/* ---- Progress: three sectors, chalk ----
+   every progress bar is three segments with 3 px gaps, radius 2: downloads,
+   install and update, storage, achievements. the mask cuts the gaps, so the
+   fill underneath keeps following Steam's own value */
+:root {
+    --livery-steam-sectors: linear-gradient(90deg, #000 0 calc(33.333% - 1.5px), transparent 0 calc(33.333% + 1.5px),
+        #000 0 calc(66.666% - 1.5px), transparent 0 calc(66.666% + 1.5px), #000 0);
 }
 
-:is(.ProgressBar, .ProgressPercentageAndBar [class*="Bar"]) > :not(.Columns) {
+:is(.ProgressBar, .ProgressPercentageAndBar [class*="Bar"], .DetailsProgressContainer, .ActiveItemProgressBar) {
+    background: var(--livery-line-default) !important;
+    border-radius: 2px !important;
+    -webkit-mask: var(--livery-steam-sectors) !important;
+}
+
+:is(.ProgressBar, .ProgressPercentageAndBar [class*="Bar"], .DetailsProgressContainer) > :not(.Columns) {
     background: var(--livery-bg-inverse) !important;
-    border-radius: var(--livery-radius-pill) !important;
+    border-radius: 0 !important;
 }
 
 /* Steam's newer bar (achievements): a grid, the unlocked share in chalk */
-.ProgressBar:has(> .Columns > .Unlocked) { background: transparent !important; height: auto !important; }
+.ProgressBar:has(> .Columns > .Unlocked) { background: transparent !important; height: auto !important; -webkit-mask: none !important; }
 .Columns.Columns:has(> .Unlocked) {
+    height: 4px !important;
     background: var(--livery-line-default) !important;
-    border-radius: var(--livery-radius-pill) !important;
+    border-radius: 2px !important;
+    -webkit-mask: var(--livery-steam-sectors) !important;
 }
 .Columns.Columns:has(> .Unlocked) > .Unlocked { background: var(--livery-bg-inverse) !important; }
 
-/* thin gaps at a third and two thirds read as sectors */
-.ProgressPercentageAndBar [class*="Bar"] {
-    -webkit-mask: linear-gradient(90deg, #000 0 calc(33.33% - 1px), transparent 0 calc(33.33% + 1px),
-        #000 0 calc(66.66% - 1px), transparent 0 calc(66.66% + 1px), #000 0);
-}
+/* the bottom bar's download progress, and the storage bar, are sectors too */
+:is(.BottomBar, .BottomBarContainer) [role="progressbar"] { -webkit-mask: var(--livery-steam-sectors) !important; border-radius: 2px !important; }
+.DriveUsageIndicator { border-radius: 2px !important; -webkit-mask: var(--livery-steam-sectors) !important; }
 
 /* ---- Loading: three sectors fill, no spinner ----
    Steam's throbber keeps its box, so nothing moves around it; its rings
@@ -904,6 +913,18 @@ html.livery-clear .ContextMenuPopupBody .contextMenu {
 
 .DownloadsPage .SectionItem:hover { background: var(--livery-bg-control) !important; }
 
+/* icon keys (download now, pause, remove) are square and fill their slot */
+.DownloadsPage :is(.Buttons, .SettingsButton) .DialogButton:not(.PlayButton) {
+    min-height: 0 !important;
+    width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+}
+.DownloadsPage .RemoveAllButton { min-height: 0 !important; padding: 6px 14px !important; height: 32px !important; }
+
 /* the graph: network in chalk, disk in the dimmer grey. no colour, it is data.
    Steam screens it over the hero art, which would wash the bars out on light */
 .DownloadsPage .DownloadGraph { mix-blend-mode: normal !important; }
@@ -946,6 +967,22 @@ html.livery-clear .ContextMenuPopupBody .contextMenu {
 .avatarFrame { background: transparent !important; }
 
 /* the quick access drop zone is a dashed hairline, not a selection */
+/* its dismiss key sits inside the zone, a small quiet key, not on the edge */
+.quickAccessFriendsMessageDismiss {
+    top: 50% !important;
+    bottom: auto !important;
+    right: 10px !important;
+    transform: translateY(-50%);
+    padding: 3px 8px !important;
+    font-size: 11px !important;
+    line-height: 14px !important;
+    height: auto !important;
+    color: var(--livery-text-secondary) !important;
+    background: var(--livery-bg-control) !important;
+    border-radius: var(--livery-radius-key) !important;
+    cursor: pointer;
+}
+.quickAccessFriendsMessageDismiss:hover { color: var(--livery-text-primary) !important; background: var(--livery-bg-hover) !important; }
 .quickAccessFriendsMessage { border-color: var(--livery-line-default) !important; color: var(--livery-text-tertiary) !important; }
 
 :is(.groupName, .chatSectionTitle, .groupChatSectionTitle, .groupCount) {
@@ -1032,3 +1069,135 @@ svg.SVGIcon_SortBy :is([stroke]:not([stroke="none"]), circle, polyline, line) { 
 svg.SVGIcon_SortBy { fill: var(--livery-text-secondary) !important; }
 .CheckboxWithImage:not(.Checked, [aria-checked="true"]) > svg.SVGIcon_ReadyToPlay { fill: var(--livery-text-secondary) !important; }
 .CheckboxWithImage:not(.Checked, [aria-checked="true"]) > svg.SVGIcon_ReadyToPlay :is(circle, path) { stroke: var(--livery-text-secondary) !important; }
+
+/* ---- Icons: livery's own glyphs over Steam's ----
+   drawn on livery's 20 grid, 1.25 px at 16 px, round caps. Steam's glyph
+   keeps its box, so nothing moves; its own drawing is hidden and livery's
+   is painted as a mask in the current colour. grey until hovered */
+:root {
+    --livery-icon-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.5625' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5l10 10M15 5L5 15'/%3E%3C/svg%3E");
+    --livery-icon-minimize: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.5625' stroke-linecap='round'%3E%3Cpath d='M4.5 10h11'/%3E%3C/svg%3E");
+    --livery-icon-maximize: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.5625' stroke-linejoin='round'%3E%3Crect x='4.5' y='4.5' width='11' height='11' rx='2'/%3E%3C/svg%3E");
+    --livery-icon-megaphone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.5625' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8v4h2.5l6.5 3.5v-11L6 8z'/%3E%3Cpath d='M15.5 7.5a3.5 3.5 0 0 1 0 5M6.5 12.5l1 4'/%3E%3C/svg%3E");
+    --livery-icon-bell: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.5625' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 14V9a5 5 0 0 1 10 0v5l1.5 1.5h-13z'/%3E%3Cpath d='M8.5 17.5h3'/%3E%3C/svg%3E");
+    --livery-icon-display: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.5625' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='3.5' width='15' height='10' rx='2'/%3E%3Cpath d='M7 17h6M10 13.5V17'/%3E%3C/svg%3E");
+    --livery-icon-settings: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.5625' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h8M15 6h2M3 14h2M9 14h8'/%3E%3Ccircle cx='13' cy='6' r='2'/%3E%3Ccircle cx='7' cy='14' r='2'/%3E%3C/svg%3E");
+    --livery-icon-more: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='black'%3E%3Ccircle cx='4.5' cy='10' r='1.4'/%3E%3Ccircle cx='10' cy='10' r='1.4'/%3E%3Ccircle cx='15.5' cy='10' r='1.4'/%3E%3C/svg%3E");
+    --livery-icon-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.5625' stroke-linejoin='round'%3E%3Cpath d='M10 2.8l2.2 4.5 5 .7-3.6 3.5.8 5L10 14.2l-4.4 2.3.8-5L2.8 8l5-.7z'/%3E%3C/svg%3E");
+    --livery-icon-star-on: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='black' stroke='black' stroke-width='1.5625' stroke-linejoin='round'%3E%3Cpath d='M10 2.8l2.2 4.5 5 .7-3.6 3.5.8 5L10 14.2l-4.4 2.3.8-5L2.8 8l5-.7z'/%3E%3C/svg%3E");
+    --livery-icon-gamepad: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.5625' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 5.5h8a4 4 0 0 1 4 4v1a4 4 0 0 1-6.8 2.9L10.5 13h-1l-.7.4A4 4 0 0 1 2 10.5v-1a4 4 0 0 1 4-4z'/%3E%3Cpath d='M5.5 9.5h3M7 8v3M12.5 9h.01M14.5 10.5h.01'/%3E%3C/svg%3E");
+    --livery-icon-download: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.5625' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 3v9M6 8.5l4 4 4-4M4 16.5h12'/%3E%3C/svg%3E");
+    --livery-icon-pause: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.5625' stroke-linecap='round'%3E%3Cpath d='M7.5 5v10M12.5 5v10'/%3E%3C/svg%3E");
+    --livery-icon-play: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.5625' stroke-linejoin='round'%3E%3Cpath d='M6.5 4.5v11l9-5.5z'/%3E%3C/svg%3E");
+    --livery-icon-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.5625' stroke-linecap='round'%3E%3Cpath d='M10 4v12M4 10h12'/%3E%3C/svg%3E");
+    --livery-icon-plus-circle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.5625' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M10 7v6M7 10h6'/%3E%3C/svg%3E");
+    --livery-icon-sort: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.5625' stroke-linecap='round'%3E%3Cpath d='M4 6h12M6 10h8M8 14h4'/%3E%3C/svg%3E");
+    --livery-icon-play-circle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.5625' stroke-linejoin='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M8.5 7.4v5.2l4.2-2.6z'/%3E%3C/svg%3E");
+    --livery-icon-filter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.5625' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 4.5h13l-5 6v5l-3-1.5v-3.5z'/%3E%3C/svg%3E");
+    --livery-icon-users: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.5625' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='7' r='3'/%3E%3Cpath d='M2.5 16.5a5.5 5.5 0 0 1 11 0M13 4.2a3 3 0 0 1 0 5.6M15.5 12.2a5 5 0 0 1 2 4.3'/%3E%3C/svg%3E");
+    --livery-icon-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.5625' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='5.5'/%3E%3Cpath d='M13 13l4 4'/%3E%3C/svg%3E");
+}
+
+/* the glyph: livery's mask in the current colour; Steam's drawing hidden */
+:is(
+    .TitleBarControls .AnnouncementsButton > svg, .TitleBarControls .GamepadUIToggle > svg, .TitleBarControls .NotificationsButton .BellIcon,
+    .windowControlButton svg.SVGIcon_X_Line, .windowControlButton svg.SVGIcon_Maximize, .windowControlButton svg.SVGIcon_Minimize,
+    svg.SVGIcon_Settings, .DotDotDot > svg, .FavoriteButton > svg, .ControllerConfigButton > svg,
+    .ViewFiltersBar svg.SVGIcon_SortBy, .ViewFiltersBar svg.SVGIcon_ReadyToPlay, .AdvancedSearchButton svg,
+    svg.SVGIcon_PlusCircle, .DownloadsPage .Button > svg, .DownloadsPage .SettingsButton svg,
+    .BottomBar .AddGameButton .Icon, .BottomBar .FriendsButton .Icon
+) {
+    background: currentColor !important;
+    -webkit-mask: var(--livery-icon) center / 16px 16px no-repeat !important;
+    fill: none !important;
+    stroke: none !important;
+}
+:is(.TitleBarControls .AnnouncementsButton > svg, .TitleBarControls .GamepadUIToggle > svg, .windowControlButton svg,
+    svg.SVGIcon_Settings, .DotDotDot > svg, .FavoriteButton > svg, .ControllerConfigButton > svg,
+    .ViewFiltersBar svg.SVGIcon_SortBy, .ViewFiltersBar svg.SVGIcon_ReadyToPlay, .AdvancedSearchButton svg,
+    svg.SVGIcon_PlusCircle, .DownloadsPage .Button > svg, .DownloadsPage .SettingsButton svg,
+    .BottomBar .AddGameButton .Icon, .BottomBar .FriendsButton .Icon) > *,
+.TitleBarControls .NotificationsButton .BellIcon > *,
+.TitleBarControls .AnnouncementsButton .AnnouncementWave { visibility: hidden !important; }
+
+.TitleBarControls .AnnouncementsButton > svg { --livery-icon: var(--livery-icon-megaphone); }
+.TitleBarControls .GamepadUIToggle > svg { --livery-icon: var(--livery-icon-display); }
+.TitleBarControls .NotificationsButton .BellIcon { --livery-icon: var(--livery-icon-bell); width: 16px !important; height: 16px !important; }
+.windowControlButton svg.SVGIcon_X_Line { --livery-icon: var(--livery-icon-close); }
+.windowControlButton svg.SVGIcon_Maximize { --livery-icon: var(--livery-icon-maximize); }
+.windowControlButton svg.SVGIcon_Minimize { --livery-icon: var(--livery-icon-minimize); }
+svg.SVGIcon_Settings { --livery-icon: var(--livery-icon-settings); }
+.DotDotDot > svg { --livery-icon: var(--livery-icon-more); }
+.FavoriteButton > svg { --livery-icon: var(--livery-icon-star); }
+.FavoriteButton.Favorited > svg { --livery-icon: var(--livery-icon-star-on); }
+.ControllerConfigButton > svg { --livery-icon: var(--livery-icon-gamepad); }
+.ViewFiltersBar svg.SVGIcon_SortBy { --livery-icon: var(--livery-icon-sort); }
+.ViewFiltersBar svg.SVGIcon_ReadyToPlay { --livery-icon: var(--livery-icon-play-circle); }
+.AdvancedSearchButton svg { --livery-icon: var(--livery-icon-filter); }
+svg.SVGIcon_PlusCircle { --livery-icon: var(--livery-icon-plus-circle); }
+.DownloadsPage .Button > svg { --livery-icon: var(--livery-icon-download); }
+.DownloadsPage .Button.RemoveFromQueue > svg { --livery-icon: var(--livery-icon-close); }
+.DownloadsPage .DownloadSectionActiveItem .Button:not(.RemoveFromQueue) > svg { --livery-icon: var(--livery-icon-pause); }
+.DownloadsPage .SettingsButton .Button > svg { --livery-icon: var(--livery-icon-settings); }
+.DownloadsPage .DownloadSectionActiveItem:is(.Suspended, :has(.Suspended)) .Button:not(.RemoveFromQueue) > svg { --livery-icon: var(--livery-icon-play); }
+.BottomBar .AddGameButton .Icon { --livery-icon: var(--livery-icon-plus); }
+.BottomBar .FriendsButton .Icon { --livery-icon: var(--livery-icon-users); }
+
+/* grey until hover */
+:is(.MenuButton, .AdvancedSearchButton, .CollapseIconParent .Container, .AddGameButton, .FriendsButton, .DownloadsPage .Button) { color: var(--livery-text-tertiary) !important; }
+:is(.MenuButton, .AdvancedSearchButton, .CollapseIconParent .Container, .AddGameButton, .FriendsButton, .DownloadsPage .Button):hover { color: var(--livery-text-primary) !important; }
+.FavoriteButton.Favorited { color: var(--livery-text-secondary) !important; }
+
+/* ---- Window controls: quiet keys in the title bar ---- */
+.title-bar-actions .windowControlButton {
+    color: var(--livery-text-tertiary) !important;
+    background: transparent !important;
+    border-radius: var(--livery-radius-control-s) !important;
+    transition: background-color var(--livery-steam-quick) linear, color var(--livery-steam-quick) linear;
+}
+.title-bar-actions .windowControlButton:hover { color: var(--livery-text-primary) !important; background: var(--livery-bg-hover) !important; }
+.title-bar-actions .windowControlButton.closeButton:hover { color: var(--livery-text-danger) !important; background: var(--livery-bg-danger) !important; }
+.title-bar-actions .windowControlButton :is(.title-area-icon-inner) { background: transparent !important; }
+
+/* ---- Slider value: mono, on the right; at the top it reads MAX ---- */
+.SliderControlAndNotches[data-livery-value]:not(:has(~ .SliderValue, ~ [class*="Value"])) {
+    position: relative;
+    padding-right: 44px !important;
+    box-sizing: border-box !important;
+}
+.SliderControlAndNotches[data-livery-value]:not(:has(~ .SliderValue, ~ [class*="Value"]))::after {
+    content: attr(data-livery-value);
+    position: absolute;
+    right: 0;
+    top: 50%;
+    width: 36px;
+    transform: translateY(-50%);
+    text-align: right;
+    font: 400 11px/1 "Geist Mono", ui-monospace, monospace;
+    color: var(--livery-text-secondary);
+    pointer-events: none;
+}
+
+/* ---- Toasts: livery's toast part ----
+   panel, r16, 14 / 16 in, a blue point for the news, title 13 / 500 and
+   one line of body. each toast is a window of its own, so stacking and
+   grouping stay Steam's */
+.DesktopToastBackground {
+    background: var(--livery-bg-panel) !important;
+    background-image: none !important;
+    border: 1px solid var(--livery-line-hairline) !important;
+    border-radius: 16px !important;
+    box-shadow: none !important;
+}
+.DesktopToastTemplate .StandardTemplateContainer { position: relative; }
+.DesktopToastTemplate .Title { font-size: 13px !important; font-weight: 500 !important; color: var(--livery-text-primary) !important; }
+.DesktopToastTemplate :is(.Body, .BodyText, .MessageBody) { font-size: 12px !important; color: var(--livery-text-secondary) !important; }
+
+/* ---- Empty states: words, centred, quiet ---- */
+:is(.DownloadsPage .EmptyTransfers .Text, .NotificationsMenu .EmptyNotificationsTitle) {
+    color: var(--livery-text-secondary) !important;
+    font-size: 13px;
+    font-weight: 400 !important;
+}
+.NotificationsMenu .EmptyNotificationsCtn { background: transparent !important; }
+.NotificationsMenu .EmptyNotificationsCtn :is(svg, img) { display: none !important; }
