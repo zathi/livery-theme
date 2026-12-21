@@ -521,18 +521,94 @@ button.DialogButton,
 .DialogCheckbox svg path { stroke: currentColor !important; }
 svg stop:is([stop-color="#00ccff"], [stop-color="#2d73ff"]) { stop-color: currentColor !important; }
 
+/* native radio: an 18 px ring; on, a chalk ring and a 6 px chalk point */
+input[type="radio"] {
+    appearance: none !important;
+    width: 18px !important;
+    height: 18px !important;
+    margin: 0 !important;
+    border-radius: 50% !important;
+    background: var(--livery-bg-control) !important;
+    box-shadow: inset 0 0 0 1.5px var(--livery-line-default) !important;
+    cursor: pointer;
+}
+input[type="radio"]:checked {
+    box-shadow: inset 0 0 0 1.5px var(--livery-bg-inverse) !important;
+    background: radial-gradient(circle, var(--livery-bg-inverse) 0 3px, transparent 3.5px) var(--livery-bg-control) !important;
+}
+input[type="radio"]:focus-visible { outline: 2px solid var(--livery-signal-select) !important; outline-offset: 2px; }
+
 .RadioButton { border-color: var(--livery-line-default) !important; }
 .RadioButton.Selected::after, .RadioButton.Active::after { background: var(--livery-bg-inverse) !important; }
 
-/* ---- Slider ---- */
-
-.SliderTrack { background: var(--livery-line-default) !important; }
-.SliderHasNotches .SliderTrack, .SliderControl .SliderTrack { height: 2px !important; }
-.SliderHandle {
-    background: var(--livery-bg-inverse) !important;
-    border: 2px solid var(--livery-bg-ground) !important;
+/* ---- Segmented: pick one of a few short values ----
+   a carbon track, r10, 3 px in; the chosen item is a chalk thumb, r8.
+   the others are words on the track, no dividers */
+.Shared_Radio_Group {
+    background: var(--livery-bg-control) !important;
+    border: none !important;
+    border-radius: var(--livery-radius-control) !important;
+    padding: 3px !important;
+    gap: 0 !important;
+}
+.Shared_Radio_Group > [role="radio"] {
+    background: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    border-radius: var(--livery-radius-control-s) !important;
+    color: var(--livery-text-secondary) !important;
     box-shadow: none !important;
 }
+.Shared_Radio_Group > [role="radio"]::before { display: none !important; }
+.Shared_Radio_Group > [role="radio"]:hover:not([aria-checked="true"]) { color: var(--livery-text-primary) !important; background: var(--livery-bg-hover) !important; }
+.Shared_Radio_Group > [role="radio"][aria-checked="true"] {
+    background: var(--livery-bg-inverse) !important;
+    color: var(--livery-text-inverse) !important;
+}
+
+/* ---- Slider: three sectors and a slim chalk handle ----
+   the track is three 6 px sectors with 3 px gaps; the set amount is chalk,
+   the rest a line. Steam puts the value on the slider as
+   --normalized-slider-value, so the fill follows it with no script. the
+   handle is a 4 x 16 chalk bar on the same centre as Steam's round one */
+
+.SliderControlAndNotches .SliderTrack {
+    height: 6px !important;
+    margin-top: 9px !important;
+    border-radius: 2px !important;
+    box-shadow: none !important;
+    background: linear-gradient(90deg,
+        var(--livery-bg-inverse) 0 calc(var(--normalized-slider-value, 0) * 100%),
+        var(--livery-line-default) 0) !important;
+    -webkit-mask: linear-gradient(90deg, #000 0 calc(33.33% - 1.5px), transparent 0 calc(33.33% + 1.5px),
+        #000 0 calc(66.66% - 1.5px), transparent 0 calc(66.66% + 1.5px), #000 0);
+}
+
+.SliderTrack { background-color: var(--livery-line-default) !important; }
+
+/* Steam draws the set amount as the track's ::before: chalk, full height */
+.SliderControlAndNotches .SliderTrack::before {
+    background: var(--livery-bg-inverse) !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    height: auto !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+.SliderControlAndNotches .SliderHandle {
+    box-sizing: content-box !important;
+    width: 4px !important;
+    height: 16px !important;
+    margin: 4px 0 0 12px !important;
+    border: none !important;
+    border-radius: 2px !important;
+    background: var(--livery-bg-inverse) !important;
+    box-shadow: 0 0 0 2px var(--livery-bg-group) !important;
+}
+
+.SliderControlAndNotches:focus-visible .SliderHandle,
+.SliderControlAndNotches.gpfocus .SliderHandle { box-shadow: 0 0 0 2px var(--livery-signal-select) !important; }
 
 /* ---- Menus ---- */
 
@@ -571,6 +647,7 @@ html.livery-clear .ContextMenuPopupBody .contextMenu {
     border: 1px solid var(--livery-line-hairline) !important;
     border-radius: 14px !important;
     overflow: hidden !important;
+    vertical-align: top !important; /* an inline-block with overflow hidden sits on the baseline and grows the window 5 px */
 }
 
 /* the menu part: r14, 6 px in, rows 32 high and r8, so a lit row sits
@@ -578,6 +655,7 @@ html.livery-clear .ContextMenuPopupBody .contextMenu {
 .contextMenu .contextMenuContents { padding: 6px !important; }
 :is(.contextMenu, .SuperNavMenu .MenuPopup) :is(.contextMenuItem, .MenuItem):not(.Separator, hr) {
     min-height: 32px !important;
+    padding-block: 7px !important;
     box-sizing: border-box !important;
 }
 
@@ -726,6 +804,10 @@ html.livery-clear .ContextMenuPopupBody .contextMenu {
     border-radius: var(--livery-radius-control-l) !important;
 }
 
+/* a card Steam drew without its own padding (Betas) keeps its words off
+   the edge, as every other card does */
+.Field.Background:not(.StandardPadding) { padding: 10px 12px !important; }
+
 .Field { border-color: var(--livery-line-subtle) !important; }
 .Field .EntryLabel { color: var(--livery-text-secondary) !important; }
 .Field .EntryValue { color: var(--livery-text-body) !important; }
@@ -755,6 +837,45 @@ html.livery-clear .ContextMenuPopupBody .contextMenu {
     -webkit-mask: linear-gradient(90deg, #000 0 calc(33.33% - 1px), transparent 0 calc(33.33% + 1px),
         #000 0 calc(66.66% - 1px), transparent 0 calc(66.66% + 1px), #000 0);
 }
+
+/* ---- Loading: three sectors fill, no spinner ----
+   Steam's throbber keeps its box, so nothing moves around it; its rings
+   are hidden and three sectors fill in turn where the result will appear.
+   with reduced motion the sectors stay full */
+:has(> svg.SVGIcon_Throbber) { position: relative; }
+:has(> svg.SVGIcon_Throbber) > svg.SVGIcon_Throbber { opacity: 0 !important; }
+:has(> svg.SVGIcon_Throbber)::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: clamp(18px, 50%, 48px);
+    height: 4px;
+    transform: translate(-50%, -50%);
+    background: var(--livery-bg-inverse);
+    -webkit-mask: linear-gradient(90deg, #000 0 calc(33.33% - 1.5px), transparent 0 calc(33.33% + 1.5px),
+        #000 0 calc(66.66% - 1.5px), transparent 0 calc(66.66% + 1.5px), #000 0);
+    animation: livery-loading 990ms step-end infinite;
+    pointer-events: none;
+}
+
+@keyframes livery-loading {
+    0% { background: linear-gradient(90deg, var(--livery-bg-inverse) 0 33.33%, var(--livery-line-default) 0); }
+    33.33% { background: linear-gradient(90deg, var(--livery-bg-inverse) 0 66.66%, var(--livery-line-default) 0); }
+    66.66% { background: var(--livery-bg-inverse); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :has(> svg.SVGIcon_Throbber)::after { animation: none !important; }
+}
+
+/* ---- Storage: disk use is data, not a signal ----
+   Steam colours each kind of file; on livery they are three greys from
+   the text ramp, so they hold in light too, and free space is the line */
+:is(.DriveUsageBar, .DriveUsageDot):is(.DriveUsageGames) { background: var(--livery-text-primary) !important; }
+:is(.DriveUsageBar, .DriveUsageDot):is(.DriveUsageDLC, .DriveUsageWorkshop, .DriveUsageMedia) { background: var(--livery-text-secondary) !important; }
+:is(.DriveUsageBar, .DriveUsageDot):is(.DriveUsageUpdates, .DriveUsageShader, .DriveUsageOther, .DriveUsageOtherDot) { background: var(--livery-text-tertiary) !important; }
+.DriveUsageDot.DriveUsageFreeSpace { background: var(--livery-line-default) !important; }
 
 /* ---- Downloads ---- */
 
@@ -844,7 +965,11 @@ html.livery-clear .ContextMenuPopupBody .contextMenu {
     color: var(--livery-text-body) !important;
 }
 
-.chatTabSetContainer, .ChatTabs, .chatTitleBar, .chatHeader { background: var(--livery-bg-panel) !important; border-color: var(--livery-line-subtle) !important; }
+.chatTabSetContainer, .ChatTabs, .chatHeader { background: var(--livery-bg-panel) !important; border-color: var(--livery-line-subtle) !important; }
+
+/* the friends and chat title bar floats over the header (the user's name
+   and status): it stays see-through like every title bar, or it hides them */
+.TitleBar.chatTitleBar { background: transparent !important; }
 
 .ChatTab { color: var(--livery-text-tertiary) !important; border-radius: var(--livery-radius-control-s) var(--livery-radius-control-s) 0 0 !important; }
 .ChatTab.Active, .ChatTab.Selected { background: var(--livery-bg-ground) !important; color: var(--livery-text-primary) !important; box-shadow: inset 0 2px 0 var(--livery-signal-select) !important; }
@@ -899,3 +1024,11 @@ body[class*="notificationtoasts"], [class*="ToastContainer"] { background: trans
 /* ---- Errors and alerts ---- */
 
 .Error, .Alert, .ActionAlert { color: var(--livery-text-danger) !important; }
+
+/* Library filter and sort icons: Steam paints them a fixed grey; use the text ramp */
+svg.SVGIcon_DownArrowContextMenu :is(polygon, path) { fill: var(--livery-text-secondary) !important; }
+svg.SVGIcon_SortBy [fill]:not([fill="none"]) { fill: var(--livery-text-secondary) !important; }
+svg.SVGIcon_SortBy :is([stroke]:not([stroke="none"]), circle, polyline, line) { stroke: var(--livery-text-secondary) !important; }
+svg.SVGIcon_SortBy { fill: var(--livery-text-secondary) !important; }
+.CheckboxWithImage:not(.Checked, [aria-checked="true"]) > svg.SVGIcon_ReadyToPlay { fill: var(--livery-text-secondary) !important; }
+.CheckboxWithImage:not(.Checked, [aria-checked="true"]) > svg.SVGIcon_ReadyToPlay :is(circle, path) { stroke: var(--livery-text-secondary) !important; }
