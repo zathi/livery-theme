@@ -33,7 +33,7 @@
             }
         },
         "Racing details": {
-            "description": "Small details from racing that only show when something happens: launching a game, offline, throttled downloads, updates, finished downloads, a personal best, a beta branch, friends in game",
+            "description": "Small details that only show when something happens: launching a game, offline, downloads finishing or slowing, updates, a personal best, play time since your last visit, storage, sliders at their end, empty lists",
             "tab": "livery",
             "default": "On",
             "values": {

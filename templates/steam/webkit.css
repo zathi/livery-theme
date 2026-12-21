@@ -3,14 +3,31 @@
 
 /* ---- Ground and frame ---- */
 
-html, body,
-body.v6, body.v7,
-.responsive_page_frame, .responsive_page_content, .responsive_page_template_content,
-.page_content_ctn, .home_page_body_ctn, .game_page_background,
-.apphub_background, .profile_page, .pagecontent {
+/* the grain sits on the page ground once, as a fixed 240 px tile, so it
+   reads the same on every page and every zoom. pages that carry artwork of
+   their own (a profile background, a game's backdrop) keep it: the grain
+   never covers someone's picture */
+html, body, body.v6, body.v7 {
     background-color: var(--livery-bg-ground) !important;
     background-image: var(--livery-steam-grain, none) !important;
+    background-size: 240px 240px !important;
+    background-repeat: repeat !important;
+    background-position: 0 0 !important;
+    background-attachment: scroll !important;
     color: var(--livery-text-body) !important;
+}
+
+.responsive_page_frame, .responsive_page_content, .responsive_page_template_content,
+.page_content_ctn, .home_page_body_ctn, .apphub_background, .pagecontent {
+    background-color: transparent !important;
+    background-image: none !important;
+    color: var(--livery-text-body) !important;
+}
+
+.profile_page:not(.has_profile_background),
+.game_page_background:not([style*="url"]) {
+    background-color: transparent !important;
+    background-image: none !important;
 }
 
 #global_header, .responsive_header, #store_header, #footer, #footer_spacer, .home_page_gutter,
@@ -154,9 +171,14 @@ input:focus, textarea:focus, select:focus { border-color: var(--livery-signal-se
 
 .profile_header_bg_texture, .profile_header { background: var(--livery-bg-panel) !important; }
 .persona_name, .actual_persona_name { color: var(--livery-text-primary) !important; }
-.profile_in_game_header, .friend_status_in-game { color: var(--livery-signal-ok) !important; }
+/* status follows livery: offline is quiet text, online blue, in a game green */
+.profile_in_game_header, .profile_in_game .profile_in_game_name,
+.profile_header_summary .offline, .friend_status_offline,
+.persona.offline, .persona.offline .profile_in_game_header { color: var(--livery-text-tertiary) !important; }
+.persona.online, .persona.online .profile_in_game_header,
 .profile_header_summary .online, .friend_status_online { color: var(--livery-signal-ask) !important; }
-.profile_header_summary .offline, .friend_status_offline { color: var(--livery-text-tertiary) !important; }
+.persona.in-game, .persona.in-game .profile_in_game_header, .persona.in-game .profile_in_game_name,
+.friend_status_in-game { color: var(--livery-signal-ok) !important; }
 
 /* ---- Menus and popups ---- */
 

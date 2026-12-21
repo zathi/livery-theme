@@ -203,6 +203,27 @@ span[data-livery-beta]::after { margin-left: 6px; vertical-align: 1px; }
 }
 @keyframes livery-chequer { 99% { opacity: 1; } 100% { opacity: 0; } }
 
+/* the bottom bar: for one second after a download ends, Steam's last
+   progress stays, its bar a thin chequered strip */
+.BottomBar .DownloadStatus.livery-flagged { position: relative; }
+.BottomBar .DownloadStatus.livery-flagged > :not(.livery-flag) { visibility: hidden; }
+.BottomBar .DownloadStatus > .livery-flag {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+.BottomBar .DownloadStatus > .livery-flag .ProgressBar {
+    height: 4px !important;
+    border-radius: 2px !important;
+    -webkit-mask: none !important;
+    background: conic-gradient(var(--livery-text-primary) 25%, var(--livery-bg-ground) 0 50%, var(--livery-text-primary) 0 75%, var(--livery-bg-ground) 0) 0 0 / 4px 4px !important;
+}
+.BottomBar .DownloadStatus > .livery-flag .ProgressBar *,
+.BottomBar .DownloadStatus > .livery-flag .ProgressBar::before,
+.BottomBar .DownloadStatus > .livery-flag .ProgressBar::after { display: none !important; }
+
 /* yellow sector: how long the update took, in mono. slower than the
    update before it, the time is yellow; faster stays neutral */
 .livery-took {

@@ -439,6 +439,35 @@
         page.querySelectorAll(S(".EmptyTransfers .Text")).forEach((el) => el.toggleAttribute("data-livery-radio", show));
     }
 
+    /* ---- chequer in the footer: when a download finishes, the bottom
+       bar's progress stays one second longer, its bar a chequered strip.
+       Steam drops its progress the moment the download ends, so a copy of
+       the last one is kept and put back for that second ---- */
+    const footer = { last: null };
+    function footerFlag(show) {
+        const status = document.querySelector(S(".BottomBar .DownloadStatus"));
+        if (!status) return;
+        const live = status.querySelector(S(".DownloadStatusContent .DetailedDownloadProgress"));
+        if (live) { footer.last = live.cloneNode(true); return; }
+        if (!footer.last || status.querySelector(".livery-flag")) return;
+        const copy = footer.last;
+        footer.last = null;
+        if (!show) return;
+        const now = Date.now() / 1000;
+        let recent = false;
+        try {
+            const store = downloads();
+            const done = [...(store.RecentlyCompleted || []), ...(store.AllTransfers || []).filter((i) => i.completed)];
+            recent = done.some((i) => i.completed_time && now - i.completed_time < 15);
+        } catch (e) { /* not ready */ }
+        if (!recent) return;
+        copy.classList.add("livery-flag");
+        copy.querySelectorAll(S(".Status.Percentage")).forEach((el) => { el.textContent = "100 %"; });
+        status.appendChild(copy);
+        status.classList.add("livery-flagged");
+        setTimeout(() => { copy.remove(); status.classList.remove("livery-flagged"); }, 1000);
+    }
+
     /* ---- tear-off: Clear All on Completed peels the list away ---- */
     let tearing = false;
     document.addEventListener("click", (event) => {
@@ -730,7 +759,7 @@
             text(mine(el, "livery-delta"), signed(delta, (delta / 60).toFixed(1) + " h"));
         });
         // each part on its own: one that fails never stops the others
-        for (const part of [() => noted(show, id), shiftLights, downloadsPage, storageTower, podium, maxed, dayRuler, dates]) {
+        for (const part of [() => noted(show, id), shiftLights, footerFlag, downloadsPage, storageTower, podium, maxed, dayRuler, dates]) {
             try { part(show); } catch (e) { /* Steam changed under this part; it waits for the next pass */ }
         }
     }

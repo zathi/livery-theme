@@ -194,6 +194,8 @@
 :is(.AppDetailsMain, .LibraryHome) {
     background-color: var(--livery-bg-ground) !important;
     background-image: var(--livery-steam-grain, none) !important;
+    background-size: 240px 240px !important;
+    background-repeat: repeat !important;
 }
 
 /* the page is one ground; Steam's glass and gradients would stack a second one */
@@ -349,6 +351,20 @@ html[data-livery-running] .AppDetailsMain .PlayButton .ButtonText {
 }
 
 .AppDetailsMain .PostTextEntry .Controls { background: transparent !important; border: none !important; }
+
+/* the card's contents sit inset, so nothing meets the card's rounded edge;
+   every inner surface carries its own radius */
+.AppDetailsMain .ActivityFeedContainer .AppDetailsSectionContainer > .Body { padding: 12px !important; }
+.AppDetailsMain .PostTextEntryArea { border-radius: var(--livery-radius-control-l) !important; }
+.AppDetailsMain .PostButton { border-radius: var(--livery-radius-pill) !important; }
+.AppDetailsMain .AppActivityDay { border-color: transparent !important; }
+.AppDetailsMain .AppActivityDate { padding: 0 4px !important; }
+.AppDetailsMain :is(.PartnerEventMediumImage, .PartnerEventMediumImage_Container, .PartnerEvent, .CommunityItem, .Highlight, .HighlightDiv, .BadgeSection) {
+    border-radius: var(--livery-radius-control-l) !important;
+    overflow: hidden !important;
+}
+.AppDetailsMain .ReviewThumbButton { border-radius: var(--livery-radius-control) !important; }
+.ScrollToTopButton { border-radius: var(--livery-radius-pill) var(--livery-radius-pill) 0 0 !important; }
 
 /* ---- Buttons ---- */
 
@@ -573,13 +589,22 @@ input[type="radio"]:focus-visible { outline: 2px solid var(--livery-signal-selec
    --normalized-slider-value, so the fill follows it with no script. the
    handle is a 4 x 16 chalk bar on the same centre as Steam's round one */
 
+/* Steam places the handle in a slot as wide as its round knob
+   (--slider-handle-width), so the point the value sits on is
+   value * (track - slot) + slot / 2. the fill, the handle and the default
+   mark all use that same point, so they meet */
+.SliderControlAndNotches .SliderControl {
+    --livery-slider-slot: var(--slider-handle-width, 16px);
+    --livery-slider-at: calc(var(--normalized-slider-value, 0) * (100% - var(--livery-slider-slot)) + var(--livery-slider-slot) / 2);
+}
+
 .SliderControlAndNotches .SliderTrack {
     height: 6px !important;
     margin-top: 9px !important;
     border-radius: 2px !important;
     box-shadow: none !important;
     background: linear-gradient(90deg,
-        var(--livery-bg-inverse) 0 calc(var(--normalized-slider-value, 0) * 100%),
+        var(--livery-bg-inverse) 0 var(--livery-slider-at),
         var(--livery-line-default) 0) !important;
     -webkit-mask: linear-gradient(90deg, #000 0 calc(33.33% - 1.5px), transparent 0 calc(33.33% + 1.5px),
         #000 0 calc(66.66% - 1.5px), transparent 0 calc(66.66% + 1.5px), #000 0);
@@ -589,7 +614,7 @@ input[type="radio"]:focus-visible { outline: 2px solid var(--livery-signal-selec
 
 /* Steam draws the set amount as the track's ::before: chalk, full height */
 .SliderControlAndNotches .SliderTrack::before {
-    background: var(--livery-bg-inverse) !important;
+    background: transparent !important;
     top: 0 !important;
     bottom: 0 !important;
     height: auto !important;
@@ -601,11 +626,26 @@ input[type="radio"]:focus-visible { outline: 2px solid var(--livery-signal-selec
     box-sizing: content-box !important;
     width: 4px !important;
     height: 16px !important;
-    margin: 4px 0 0 12px !important;
+    left: calc(100% - var(--livery-slider-slot)) !important;
+    margin: 4px 0 0 calc(var(--livery-slider-slot) / 2 - 2px) !important;
     border: none !important;
     border-radius: 2px !important;
     background: var(--livery-bg-inverse) !important;
     box-shadow: 0 0 0 2px var(--livery-bg-group) !important;
+}
+
+/* Steam's grey triangle over the default value becomes a short tick on
+   the track, under the handle */
+.SliderControlAndNotches.WithDefaultValue .SliderControl > div:not(.SliderTrack, .SliderHandleContainer) > div > svg { display: none !important; }
+.SliderControlAndNotches.WithDefaultValue .SliderControl > div:not(.SliderTrack, .SliderHandleContainer) > div::after {
+    content: "";
+    position: absolute;
+    left: calc(50% - 1px);
+    top: 6px;
+    width: 2px;
+    height: 12px;
+    border-radius: 1px;
+    background: var(--livery-text-tertiary);
 }
 
 .SliderControlAndNotches:focus-visible .SliderHandle,
@@ -891,6 +931,8 @@ html.livery-clear .ContextMenuPopupBody .contextMenu {
 .DownloadsPage {
     background-color: var(--livery-bg-ground) !important;
     background-image: var(--livery-steam-grain, none) !important;
+    background-size: 240px 240px !important;
+    background-repeat: repeat !important;
 }
 
 .DownloadsPage :is(.TopSection, .HeroAndLogo) {
@@ -1056,6 +1098,8 @@ body[class*="notificationtoasts"], [class*="ToastContainer"] { background: trans
 :is(.login, [class*="LoginDialog"], [class*="AccountChooser"]) {
     background-color: var(--livery-bg-ground) !important;
     background-image: var(--livery-steam-grain, none) !important;
+    background-size: 240px 240px !important;
+    background-repeat: repeat !important;
 }
 
 /* ---- Errors and alerts ---- */
@@ -1201,3 +1245,10 @@ svg.SVGIcon_PlusCircle { --livery-icon: var(--livery-icon-plus-circle); }
 }
 .NotificationsMenu .EmptyNotificationsCtn { background: transparent !important; }
 .NotificationsMenu .EmptyNotificationsCtn :is(svg, img) { display: none !important; }
+
+/* ---- Library shelves: artwork with soft corners ---- */
+
+.LibraryHome :is(.LibraryItemBox, .LibraryItemBox img, .LibraryItemBox video) { border-radius: var(--livery-radius-control-s) !important; }
+.LibraryHome .LibraryItemBox { overflow: hidden !important; }
+.LibraryHome .LibraryItemBoxSubscript { border-radius: var(--livery-radius-key) !important; }
+.LibraryHome .GameIconAndName { border-radius: var(--livery-radius-key) !important; }

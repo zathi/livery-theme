@@ -1,0 +1,50 @@
+# on a version tag (v0.2.0, ...): build every theme, pack one zip per app,
+# one zip with all of them, the Steam plugin and the VS Code extension,
+# and attach them to a GitHub release for that tag
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build the themes
+        run: python3 build.py
+
+      - name: Pack
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          for app in themes/*/; do
+            app=$(basename "$app")
+            [ "$app" = steam ] || [ "$app" = vscode ] && continue
+            (cd themes && zip -qr "../dist/livery-$app.zip" "$app")
+          done
+          # the Steam theme unpacks as the folder Millennium expects
+          cp -r themes/steam livery && zip -qr dist/livery-steam.zip livery && rm -rf livery
+          (cd plugins && zip -qr ../dist/livery-stint.zip livery-stint -x 'livery-stint/frontend/*')
+          (cd themes/vscode && npx --yes @vscode/vsce package --allow-missing-repository --skip-license -o ../../dist/livery-vscode.vsix)
+          zip -qr dist/livery-theme-all.zip themes plugins README.md INSTALLATION.md LICENSE -x 'plugins/livery-stint/frontend/*'
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --notes "Install guide: https://github.com/${{ github.repository }}/blob/$GITHUB_REF_NAME/INSTALLATION.md" \
+            || gh release upload "$GITHUB_REF_NAME" dist/* --clobber

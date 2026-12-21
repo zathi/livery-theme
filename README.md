@@ -4,25 +4,29 @@ App themes built on [livery](https://github.com/zathi/livery). Five variants, on
 
 ![livery-theme preview](preview.png)
 
-## Ports
+## Apps
 
-| App | File | Install |
-|---|---|---|
-| Zed | `themes/zed/livery.json` | copy to `~/.config/zed/themes/`, then pick `livery dark` in the theme selector. Want code without colour? Use `livery-quiet.json` instead |
-| Ghostty | `themes/ghostty/livery-<variant>` | copy to `~/.config/ghostty/themes/`, then `theme = livery-dark` |
-| GTK 3, GTK 4, libadwaita | `themes/gtk/livery-<variant>/` | copy `gtk-3.0/gtk.css` and `gtk-4.0/gtk.css` into `~/.config/` |
-| Luciole | `themes/luciole/livery-<variant>.toml` | copy to `~/.config/luciole/colors.toml` |
-| Discord (system24) | `themes/discord/livery-<variant>.theme.css` | put in your Vencord or BetterDiscord themes folder |
-| VS Code | `themes/vscode/` | copy the folder to `~/.vscode/extensions/livery-theme`, restart, then pick `livery dark` (or `livery dark quiet`) |
-| Neovim | `themes/neovim/` | add the folder to your runtimepath (lazy.nvim: `{ dir = "/path/to/themes/neovim" }`), then `:colorscheme livery-dark` |
-| bat | `themes/bat/livery-<variant>.tmTheme` | copy to `$(bat --config-dir)/themes/`, run `bat cache --build`, then `--theme=livery-dark` |
-| delta | `themes/delta/livery.gitconfig` | include it in `~/.gitconfig` and set `features = livery-dark` under `[delta]` (needs the bat theme) |
-| fzf | `themes/fzf/livery-<variant>.sh` or `.fish` | source it from your shell config |
-| btop | `themes/btop/livery-<variant>.theme` | copy to `~/.config/btop/themes/`, then pick it in options |
-| Firefox | `themes/firefox/livery-<variant>/` | `about:debugging` > load temporary add-on > `manifest.json`. A permanent install needs the add-on signed on addons.mozilla.org |
-| niri | `themes/niri/livery-<variant>.kdl` | niri 25.11+: copy to `~/.config/niri/` and add `include "livery-dark.kdl"` at the end of `config.kdl`. Older niri: paste the blocks |
-| Hyprland | `themes/hyprland/livery-<variant>.lua` (0.55+) or `.conf` (older) | copy to `~/.config/hypr/`, then `require("livery-dark")` in `hyprland.lua`, or `source = ~/.config/hypr/livery-dark.conf` |
-| Steam (Millennium) | `themes/steam/` | copy the folder to `~/.steam/steam/millennium/themes/livery` (Windows: `Steam/millennium/themes/livery`), then pick livery in Millennium's settings |
+Every app below has a step by step guide in [INSTALLATION.md](INSTALLATION.md): where the file goes on each system, how to pick it, how to update and remove it. Click an app to go straight to its guide.
+
+| App | Systems | What you need | Variants | Install |
+|---|---|---|---|---|
+| Zed | Linux, macOS, Windows | Zed | 5, plus quiet | [Zed](INSTALLATION.md#zed) |
+| VS Code | Linux, macOS, Windows | VS Code, or an editor that installs `.vsix` | 5, plus quiet | [VS Code](INSTALLATION.md#vs-code) |
+| Neovim | Linux, macOS, Windows | Neovim | 5, plus quiet | [Neovim](INSTALLATION.md#neovim) |
+| Ghostty | Linux, macOS | Ghostty | 5 | [Ghostty](INSTALLATION.md#ghostty) |
+| Luciole | Linux | Luciole | 5 | [Luciole](INSTALLATION.md#luciole) |
+| Discord | Linux, macOS, Windows | Vencord, Vesktop or BetterDiscord | 5 | [Discord](INSTALLATION.md#discord) |
+| GTK 3, GTK 4, libadwaita | Linux | nothing else | 5 | [GTK](INSTALLATION.md#gtk) |
+| bat | Linux, macOS, Windows | bat | 5, plus quiet | [bat](INSTALLATION.md#bat) |
+| delta | Linux, macOS, Windows | delta, and the bat theme | 5 | [delta](INSTALLATION.md#delta) |
+| fzf | Linux, macOS, Windows | fzf | 5 | [fzf](INSTALLATION.md#fzf) |
+| btop | Linux, macOS | btop | 5 | [btop](INSTALLATION.md#btop) |
+| Firefox | Linux, macOS, Windows | nothing else (loads as a temporary add-on until it is signed) | 5 | [Firefox](INSTALLATION.md#firefox) |
+| niri | Linux | niri | 5 | [niri](INSTALLATION.md#niri) |
+| Hyprland | Linux | Hyprland | 5 | [Hyprland](INSTALLATION.md#hyprland) |
+| Steam | Linux, Windows | [Millennium](https://steambrew.app) 3.7 or later; the stint plugin is optional | 5, picked in Millennium | [Steam](INSTALLATION.md#steam) |
+
+Using Nix? One home-manager module installs all of them: see [Nix](INSTALLATION.md#nix).
 
 ## Steam
 
@@ -37,57 +41,39 @@ Settings, in Millennium's theme settings under "livery":
   - rain light: offline
   - pit limiter: a throttled download
   - parc fermé: Play locked while the game updates
-  - chequer: a finished download
   - five lights: pressing Play turns the key into the gantry, five red points light and go out, then the key lights green
-  - heartbeat: a running game's point in the library list beats slowly
-  - purple: a rare achievement
-  - sectors: achievement progress in three segments
-  - personal best: a purple point by "Last played" when the last session was that game's longest. Steam keeps no per-session history, so the theme keeps the last ten session lengths per game in the client's local storage, from when a game starts and stops; the first session never shows it
+  - heartbeat: a running game's point in the library list beats twice a second, at 60 bpm
+  - personal best: by "Last played", the last session's time in green and its gap to the best in mono. Steam keeps no per-session history, so the theme keeps the last ten session lengths per game in the client's local storage; the first session never shows it
+  - delta: on a game page, the play time added since your last visit, like "+3.2 h"
+  - P1: a shelf sorted by hours played marks its first three games P1, P2 and P3
   - garage 56: a small "56" chip on games that run a beta branch
-  - timing tower: in the friends list, friends in a game rise to the top of their group
-  - position lights: what waits in the download queue
   - knockout: games that are not installed
+  - sectors: every progress bar is three sectors
+  - chequer: when a download finishes, its row shows a thin chequered strip once; in the bottom bar, the progress stays one more second with a chequered strip in place of the bar
+  - yellow sector: an update that took longer than the one before it shows its time in yellow
+  - tear-off: Clear All on finished downloads peels the list away
+  - shift lights: the download meters (network, peak, disk) are six strokes, and flash blue once at their limit
+  - position lights: what waits in the download queue
+  - timing tower: Settings > Storage lists games as a tower, the largest first and the rest as a gap to it; a game that moved up since your last visit shows ▲ once
+  - day ruler: Settings > Downloads draws the auto-update window on a 24 hour ruler
+  - noted: a Steam Cloud conflict reads "noted, under review", not an alarm
+  - kerbs: pushing a slider past its end grows a red and white kerb
+  - MAX: a slider or achievement count at 100 reads MAX
+  - team radio: an empty list says so in two words
+  - car number: every transition takes 330 ms on livery's curve; reduced motion keeps none
+  - a small orange dot on 30 September, and the red flag turns orange on the last weekend of August
 
 Play is neutral chalk, like every main action in livery, and lights green only while the game runs.
 
-Menus are livery's menu part: a rounded panel with a hairline edge, rows inset with their own corners, separators inset and checks in chalk. Most of Steam's menus (the title bar menus, the nav menus, the account menu, submenus) open as small windows of their own, which Steam makes opaque on Linux; `js/livery.js` asks Steam to make those windows composited, the same kind it uses for its toasts, so their corners are truly see-through. The few menu windows Steam has already made when the theme loads are made again, hidden, the moment the theme starts; a menu window that somehow stays opaque keeps square corners rather than show black ones. Controls follow livery's parts too: the toggle is the key in a slot, checkboxes are 18 px with r5, the danger key is deep red with soft red words, tooltips and tabs are panels and pills.
+Menus are livery's menu part: a rounded panel with a hairline edge, rows inset with their own corners, separators inset and checks in chalk. Most of Steam's menus (the title bar menus, the nav menus, the account menu, submenus) open as small windows of their own, which Steam makes opaque on Linux; `js/livery.js` asks Steam to make those windows composited, the same kind it uses for its toasts, so their corners are truly see-through. On Windows the theme leaves Steam's menu windows as they are, so menus there have square corners and everything else the same. The few menu windows Steam has already made when the theme loads are made again, hidden, the moment the theme starts; a menu window that somehow stays opaque keeps square corners rather than show black ones. Controls follow livery's parts too: the toggle is the key in a slot, checkboxes are 18 px with r5, the danger key is deep red with soft red words, tooltips and tabs are panels and pills.
+
+The optional **livery stint** plugin (`plugins/livery-stint`) sends one system notification after two hours straight in one game. Install steps for the theme and the plugin are in [INSTALLATION.md](INSTALLATION.md#steam).
 
 ![livery for steam](themes/steam/assets/splash.png)
 
-## Nix (home-manager)
+## Nix
 
-```nix
-# flake.nix
-inputs.livery-theme.url = "github:zathi/livery-theme";
-
-# in your home-manager modules
-imports = [ inputs.livery-theme.homeModules.default ];
-
-livery = {
-  enable = true;
-  variant = "dark";    # dark, light, high-contrast, night, oled
-  syntax = "muted";    # muted or quiet, for zed, vs code, neovim and bat
-  # every app follows livery.enable; switch one off with e.g.
-  # gtk.enable = false;
-};
-```
-
-What it does per app:
-
-| App | How |
-|---|---|
-| Zed, Ghostty, btop | theme file in place, and the theme is selected when `programs.<app>` is used |
-| VS Code | the extension is added to `programs.vscode.profiles.default` and selected |
-| Neovim | a plugin is added to `programs.neovim.plugins` with `colorscheme` |
-| bat | `programs.bat.themes`, selected |
-| delta | gitconfig included through `programs.git.includes` |
-| fzf | colours added to `programs.fzf.defaultOptions` |
-| GTK | writes `gtk-3.0/gtk.css` and `gtk-4.0/gtk.css`, and sets the dark or light preference |
-| Luciole, Discord (Vesktop and Vencord) | the file in its config folder |
-| Steam | the theme folder in `~/.steam/steam/millennium/themes/livery`. The variant is picked in Millennium's settings |
-| niri, Hyprland | `~/.config/niri/livery.kdl` and `~/.config/hypr/livery.lua` (+ `.conf`). Add the `include` or `require` line yourself |
-
-Firefox themes are not installed by the module, because Firefox wants signed add-ons.
+The flake has a home-manager module (`livery.enable`, one switch per app, and `livery.steam.stint.enable` for the Steam plugin). Setup and what it does per app: [INSTALLATION.md](INSTALLATION.md#nix).
 
 ## How colour works here
 
