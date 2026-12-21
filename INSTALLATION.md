@@ -83,12 +83,29 @@ Path from [Ghostty's theme docs](https://ghostty.org/docs/features/theme).
 
 ## Luciole
 
-1. Copy `themes/luciole/livery-dark.toml` (or another variant) to Luciole's config folder as `colors.toml`. On Linux that is `~/.config/luciole/colors.toml`.
-2. Restart Luciole.
+Linux. Luciole has no theme code, so livery reaches it in four places: colours, its own preferences, the interface font and the icon theme.
 
-- **Update:** replace the file.
-- **Uninstall:** remove `colors.toml`.
-- **With Nix:** `livery.luciole.enable = true;`.
+1. **Colours.** Copy `themes/luciole/livery-dark.toml` (or another variant) to `~/.config/luciole/colors.toml`.
+2. **Preferences.** Copy `themes/luciole/config.toml` to `~/.config/luciole/config.toml`: livery corner radii (`corner_radius_scale = 1.65`), compact density, compact menus and a 24 h clock. If you already have a `config.toml`, copy only the `[browser]` keys you want into yours. Luciole never writes this file; whatever you change in its Settings goes to `settings.toml` and wins over it.
+3. **Font.** Luciole uses your GTK interface font. Install [Geist](https://vercel.com/font) and pick it (Geist 10) in GNOME Settings > Appearance, GNOME Tweaks > Fonts, or `gtk-font-name="Geist 10"` in `~/.config/gtk-3.0/settings.ini`.
+4. **Icons.** Install the [livery icon theme](#icons) and select it.
+5. Restart Luciole.
+
+- **Update:** replace the files.
+- **Uninstall:** remove `colors.toml` and the livery keys in `config.toml`.
+- **With Nix:** `livery.luciole.enable = true;` writes `colors.toml` and `config.toml` (set `livery.luciole.preferences = false;` to keep your own `config.toml`). `livery.icons.enable` and `livery.font.enable` cover steps 3 and 4.
+
+## Icons
+
+A freedesktop icon theme drawn from [Lucide](https://lucide.dev) (ISC) at livery's strokes: 1.25 px at 16, up to 4 px at 256. Two themes: `livery` (chalk lines, for dark variants) and `livery-light` (asphalt lines). Covers folders, places, drives, common file types and the toolbar actions; anything else falls back to Adwaita. Apps that read the colour scheme of the icon theme, like Luciole, recolour the lines from their own palette. Linux.
+
+1. Copy `themes/icons/livery` and `themes/icons/livery-light` into `~/.local/share/icons/`.
+2. Select `livery` (or `livery-light`) in GNOME Tweaks > Appearance > Icons, or `gtk-icon-theme-name="livery"` in `~/.config/gtk-3.0/settings.ini`, or `gsettings set org.gnome.desktop.interface icon-theme livery`.
+3. Restart the apps.
+
+- **Update:** replace both folders.
+- **Uninstall:** pick another icon theme and delete the folders.
+- **With Nix:** `livery.icons.enable = true;` installs both and selects the one that matches your variant.
 
 ## Discord
 
@@ -272,6 +289,7 @@ livery = {
   # every app follows livery.enable; switch one off with e.g.
   # gtk.enable = false;
   steam.stint.enable = true;   # the Steam plugin, off by default
+  font.enable = true;          # Geist 10 as the GTK font, off by default
 };
 ```
 
@@ -284,7 +302,10 @@ livery = {
 | delta | gitconfig included through `programs.git.includes` |
 | fzf | colours added to `programs.fzf.defaultOptions` |
 | GTK | `gtk-3.0/gtk.css` and `gtk-4.0/gtk.css`, and the dark or light preference |
-| Luciole, Discord (Vesktop and Vencord) | the file in its config folder |
+| Luciole | `colors.toml` and, unless `luciole.preferences = false`, `config.toml` |
+| Icons | the icon theme in `gtk.iconTheme`, `livery` or `livery-light` by variant |
+| Font (`font.enable`, off by default) | Geist 10 in `gtk.font` |
+| Discord (Vesktop and Vencord) | the file in its config folder |
 | Steam | the theme in `~/.steam/steam/millennium/themes/livery`; with `steam.stint.enable`, the plugin in `~/.local/share/millennium/plugins/livery-stint`. Pick both in Millennium |
 | niri, Hyprland | `~/.config/niri/livery.kdl` and `~/.config/hypr/livery.lua` (and `.conf`). Add the `include` or `require` line yourself |
 | Firefox | not installed, because Firefox wants signed add-ons |

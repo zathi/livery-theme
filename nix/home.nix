@@ -23,7 +23,7 @@ let
     };
   };
 
-  apps = [ "zed" "ghostty" "gtk" "luciole" "discord" "vscode" "neovim" "bat" "delta" "fzf" "btop" "niri" "hyprland" "steam" ];
+  apps = [ "zed" "ghostty" "gtk" "luciole" "discord" "vscode" "neovim" "bat" "delta" "fzf" "btop" "niri" "hyprland" "steam" "icons" ];
 
   # fzf colours come from the generated shell file, so there is one source
   fzfLine = lib.findFirst (l: lib.hasPrefix "export FZF_DEFAULT_OPTS" l) ""
@@ -39,6 +39,12 @@ let
     vscodeExtUniqueId = "zathi.livery-theme";
     unpackPhase = "mkdir extension && cp -r $src/. extension/ && chmod -R u+w extension";
   };
+
+  iconName = if isLight then "livery-light" else "livery";
+  iconTheme = pkgs.runCommand "livery-icons" { } ''
+    mkdir -p $out/share/icons
+    cp -r ${themes}/icons/livery ${themes}/icons/livery-light $out/share/icons/
+  '';
 
   neovimPlugin = pkgs.vimUtils.buildVimPlugin {
     pname = "livery-nvim";
@@ -64,7 +70,25 @@ in
         muted: a faint hue for context. quiet: neutrals only.
       '';
     };
+
+    font.enable = mkOption {
+      type = types.bool;
+      default = false;
+      description = ''
+        Whether to set Geist 10 as the GTK interface font. Luciole and other
+        GTK apps read it from there. Off by default, since it changes every app.
+      '';
+    };
   } // lib.recursiveUpdate (lib.genAttrs apps appOption) {
+    luciole.preferences = mkOption {
+      type = types.bool;
+      default = true;
+      description = ''
+        Whether to also write livery's Luciole config.toml (corner radius,
+        compact density, compact menus, 24 h clock). Turn off to keep your own
+        config.toml; colors.toml is written either way.
+      '';
+    };
     steam.stint.enable = mkOption {
       type = types.bool;
       default = false;
@@ -96,6 +120,29 @@ in
 
     (mkIf cfg.luciole.enable {
       xdg.configFile."luciole/colors.toml".source = "${themes}/luciole/${name}.toml";
+    })
+
+    (mkIf (cfg.luciole.enable && cfg.luciole.preferences) {
+      xdg.configFile."luciole/config.toml".source = "${themes}/luciole/config.toml";
+    })
+
+    (mkIf cfg.icons.enable {
+      gtk.enable = lib.mkDefault true;
+      gtk.iconTheme = lib.mkDefault {
+        name = iconName;
+        package = iconTheme;
+      };
+      dconf.settings."org/gnome/desktop/interface".icon-theme = lib.mkDefault iconName;
+    })
+
+    (mkIf cfg.font.enable {
+      gtk.enable = lib.mkDefault true;
+      gtk.font = lib.mkDefault {
+        name = "Geist";
+        size = 10;
+        package = pkgs.geist-font;
+      };
+      dconf.settings."org/gnome/desktop/interface".font-name = lib.mkDefault "Geist 10";
     })
 
     (mkIf cfg.discord.enable {
