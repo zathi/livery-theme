@@ -191,6 +191,21 @@ input:focus, textarea:focus, select:focus { border-color: var(--livery-signal-se
 
 .popup_menu_item:hover, .popup_body .popup_menu_item:hover { background: var(--livery-bg-hover) !important; color: var(--livery-text-primary) !important; }
 
+/* the newer pickers paint their list and the picked row from the ramp's solid
+   steps, which livery keeps for text: the list floats, the row under the
+   pointer takes the hover fill */
+[role="combobox"][aria-haspopup="listbox"] {
+    --bg-color: var(--livery-bg-control) !important;
+    --bg-color-hover: var(--livery-bg-hover) !important;
+    --bg-color-focus: var(--livery-bg-hover) !important;
+    --bg-color-active: var(--livery-bg-hover) !important;
+}
+[role="listbox"][popover] { --background: var(--livery-bg-float) !important; }
+[role="option"][data-selected="true"] { background: var(--livery-bg-hover) !important; color: var(--livery-text-primary) !important; }
+
+/* the front page's seasonal banner key sits on the hover fill: chalk label */
+.home_seasonal_banner .home_seasonal_banner_button { color: var(--livery-text-primary) !important; }
+
 .newmodal_background { background: var(--livery-steam-scrim) !important; opacity: 1 !important; }
 
 /* ---- Game page: owned, family, review ---- */
