@@ -182,3 +182,57 @@ input:focus, textarea:focus, select:focus { border-color: var(--livery-signal-se
 
 .game_area_already_owned .already_in_library { color: var(--livery-text-primary) !important; }
 .game_area_already_owned :is(.ds_owned_flag, .ds_flag) { color: var(--livery-signal-ok) !important; }
+
+/* ---- Controls on the store and community pages ---- */
+
+/* the search and some section heads sit on a blue photo: plain ground */
+.page_header_ctn { background-image: none !important; }
+
+/* Steam's icon sprites are blue: small marks lose the colour, they are not
+   signals. a review mark keeps its meaning by its words and its tooltip */
+img[src*="btn_arrow_down"], .ico16, .search_review_summary { filter: grayscale(1) !important; }
+
+/* checkbox: 16 px, r5, carbon with a line inset; on, chalk with an
+   asphalt check. Steam draws it as a blue sprite */
+.tab_filter_control_checkbox {
+    position: relative;
+    background: var(--livery-bg-control) !important;
+    border-radius: 5px !important;
+    box-shadow: inset 0 0 0 1px var(--livery-line-default) !important;
+}
+.tab_filter_control.checked .tab_filter_control_checkbox { background: var(--livery-bg-inverse) !important; box-shadow: none !important; }
+.tab_filter_control.checked .tab_filter_control_checkbox::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    background: var(--livery-text-inverse);
+    -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><path d='M1.5 5.2 4 7.6 8.6 2.6' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat;
+}
+.tab_filter_control_row:hover { background: var(--livery-bg-hover) !important; border-radius: var(--livery-radius-control-s) !important; }
+
+/* tabs on the store home and a game page: pills, the current one chalk */
+:is(.home_tabs_row .tab_content, .home_tab .tab_content) { border-radius: 14px !important; }
+:is(.home_tabs_row .home_tab.active, .home_tab.active) .tab_content {
+    background: var(--livery-bg-inverse) !important;
+    color: var(--livery-text-inverse) !important;
+}
+
+/* dropdowns on the store (sort, visibility, language) */
+:is(.dselect_container .trigger, .responsive_dropdown_select, .store_nav .popup_block_new) {
+    border-radius: var(--livery-radius-control) !important;
+}
+.dselect_container .dropcontainer ul {
+    background: var(--livery-bg-panel) !important;
+    border: 1px solid var(--livery-line-hairline) !important;
+    border-radius: 14px !important;
+    padding: 6px !important;
+}
+.dselect_container .dropcontainer a { border-radius: var(--livery-radius-control-s) !important; }
+.dselect_container .dropcontainer a:hover { background: var(--livery-bg-hover) !important; color: var(--livery-text-primary) !important; }
+
+/* tags are outline chips; they act, so they lift on hover */
+.app_tag { border-radius: var(--livery-radius-key) !important; }
+.app_tag:hover { background: var(--livery-bg-hover) !important; color: var(--livery-text-primary) !important; }
+
+/* a search row's price sits on the ground: no block behind it */
+.search_price_discount_combined .discount_block { background: transparent !important; }
