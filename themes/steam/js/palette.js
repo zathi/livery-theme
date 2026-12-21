@@ -330,3 +330,69 @@
 
     scan();
 })();
+
+/* livery for steam: text on light keys.
+   A primary key is chalk, and its label is asphalt. Steam paints some keys
+   (the store's cart and checkout, some dialogs) with a light fill and white
+   text, and the palette turns both into chalk. This finds any control whose
+   fill is light and whose label is light too, and gives it the dark label of
+   livery's primary key. */
+(() => {
+    if (window.__liveryOnLight) return;
+    window.__liveryOnLight = true;
+    const STEAM = /^(steamloopback\.host|store\.steampowered\.com|steamcommunity\.com|help\.steampowered\.com|checkout\.steampowered\.com)$/;
+    if (/^https?:$/.test(location.protocol) && !STEAM.test(location.hostname)) return;
+
+    const style = document.createElement("style");
+    style.dataset.livery = "on-light";
+    style.textContent = `.livery-on-light, .livery-on-light * {
+    color: var(--livery-button-primary-text) !important;
+    -webkit-text-fill-color: var(--livery-button-primary-text) !important;
+    text-shadow: none !important;
+}
+.livery-on-light svg, .livery-on-light svg * { fill: currentColor !important; }
+.livery-on-light svg [stroke]:not([stroke="none"]) { stroke: currentColor !important; }\n`;
+    (document.head || document.documentElement).appendChild(style);
+
+    // computed colours come back as rgb(), rgba() or color(srgb r g b / a)
+    function rgb(text) {
+        let m = text.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+))?/);
+        if (m) return [+m[1] / 255, +m[2] / 255, +m[3] / 255, m[4] === undefined ? 1 : +m[4]];
+        m = text.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?/);
+        if (m) return [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]];
+        return null;
+    }
+    const lin = (c) => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+
+    // the store's new pages build their keys from links with hashed classes
+    const CONTROLS = 'button, a, input[type="submit"], input[type="button"], [role="button"], [class*="button" i], [class*="btn" i]';
+
+    function check(el) {
+        const cs = getComputedStyle(el);
+        // a masked icon paints its glyph with its own fill: it is not a key
+        const masked = (cs.webkitMaskImage || "none") !== "none" || (cs.maskImage || "none") !== "none";
+        const bg = rgb(cs.backgroundColor);
+        if (masked || !bg || bg[3] < 0.6 || lum(bg) < 0.5) {
+            el.classList.remove("livery-on-light");
+            return;
+        }
+        if (el.classList.contains("livery-on-light")) return;
+        const fg = rgb(cs.color);
+        // contrast below 3:1 against the fill: the label is lost
+        if (fg && (lum(bg) + 0.05) / (lum(fg) + 0.05) < 3) el.classList.add("livery-on-light");
+    }
+
+    let queued = false;
+    function sweep() {
+        queued = false;
+        if (!document.body) return;
+        for (const el of document.body.querySelectorAll(CONTROLS)) check(el);
+    }
+    const later = () => { if (!queued) { queued = true; setTimeout(sweep, 250); } };
+    new MutationObserver(later).observe(document.documentElement, { subtree: true, childList: true });
+    // hover can turn a key light: check the one under the pointer
+    document.addEventListener("pointerover", (e) => { const el = e.target.closest?.(CONTROLS); if (el) check(el); }, true);
+    document.addEventListener("pointerout", (e) => { const el = e.target.closest?.(CONTROLS); if (el) requestAnimationFrame(() => check(el)); }, true);
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", later, { once: true }); else later();
+})();
