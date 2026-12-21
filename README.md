@@ -17,6 +17,7 @@ Every app below has a step by step guide in [INSTALLATION.md](INSTALLATION.md): 
 | Luciole | Linux | Luciole | 5 | [Luciole](INSTALLATION.md#luciole) |
 | Discord | Linux, macOS, Windows | Vencord, Vesktop or BetterDiscord | 5 | [Discord](INSTALLATION.md#discord) |
 | GTK 3, GTK 4, libadwaita | Linux | nothing else | 5 | [GTK](INSTALLATION.md#gtk) |
+| Icons | Linux | a desktop that reads freedesktop icon themes | 2: livery, livery-light | [Icons](INSTALLATION.md#icons) |
 | bat | Linux, macOS, Windows | bat | 5, plus quiet | [bat](INSTALLATION.md#bat) |
 | delta | Linux, macOS, Windows | delta, and the bat theme | 5 | [delta](INSTALLATION.md#delta) |
 | fzf | Linux, macOS, Windows | fzf | 5 | [fzf](INSTALLATION.md#fzf) |
