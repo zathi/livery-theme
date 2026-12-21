@@ -14,6 +14,21 @@
     const ms = (name, fallback) => parseFloat(css(name)) || fallback;
     const steam = () => window.SteamUIStore || window.opener?.SteamUIStore;
 
+    /* Steam's class names are hashed. Millennium keeps a table from the
+       readable names to the current hashes; S() turns ".PlayBar .PlayButton"
+       into a selector that matches either */
+    const api = () => window.MILLENNIUM_API || window.opener?.MILLENNIUM_API;
+    const known = new Map();
+    function hashes(name) {
+        if (known.has(name)) return known.get(name);
+        const list = new Set();
+        for (const module of api()?.classMapList || []) if (module?.[name]) list.add(module[name]);
+        const out = [...list].map((h) => "." + CSS.escape(h)).concat("." + name).join(", ");
+        if (list.size) known.set(name, out);
+        return out;
+    }
+    const S = (selector) => selector.replace(/\.([A-Za-z][\w-]*)/g, (m, name) => `:is(${hashes(name)})`);
+
     /* ---- light is state: the shown game is running ---- */
 
     function running() {
@@ -39,7 +54,7 @@
     /* ---- five lights: pressing Play ---- */
 
     document.addEventListener("click", (event) => {
-        const button = event.target.closest?.(".PlayBar .PlayButton");
+        const button = event.target.closest?.(S(".PlayBar .PlayButton"));
         if (!button || !on("--livery-steam-racing") || calm() || root.hasAttribute("data-livery-running")) return;
         const host = button.parentElement;
         if (!host || host.querySelector(".livery-lights")) return;
@@ -59,7 +74,7 @@
         const racing = on("--livery-steam-racing");
 
         // purple: rare achievements
-        document.querySelectorAll('[class*="Achievement"]').forEach((el) => {
+        document.querySelectorAll(S(".AchievementListItemBase, .AchievementCarouselItem, .SortableUserAchievement")).forEach((el) => {
             if (el.children.length > 12) return;
             const m = el.textContent.match(/(\d+(?:[.,]\d+)?)\s?%/);
             const rare = racing && m && parseFloat(m[1].replace(",", ".")) <= 5;
@@ -67,10 +82,10 @@
         });
 
         // position lights: what waits in each downloads section
-        document.querySelectorAll(".DownloadsPage .SectionTitle").forEach((title) => {
+        document.querySelectorAll(S(".DownloadsPage .SectionTitle")).forEach((title) => {
             const section = title.parentElement?.parentElement || title.parentElement;
-            const items = section ? section.querySelectorAll(".SectionItem") : [];
-            const waiting = [...items].filter((i) => !i.querySelector(".PlayButtonContainer")).length;
+            const items = section ? section.querySelectorAll(S(".SectionItem")) : [];
+            const waiting = [...items].filter((i) => !i.querySelector(S(".PlayButtonContainer"))).length;
             const show = racing && waiting > 0;
             title.toggleAttribute("data-livery-queue", show);
             title.style.setProperty("--livery-queue", String(Math.min(waiting, 3)));
@@ -78,8 +93,9 @@
 
         // knockout: games that are not installed, below a thin red line
         let previous = false;
-        document.querySelectorAll(".GameListEntryContainer").forEach((entry) => {
-            const out = racing && entry.matches('[class*="Uninstalled"], [class*="NotInstalled"]');
+        const uninstalled = S(".Uninstalled");
+        document.querySelectorAll(S(".GameListEntryContainer")).forEach((entry) => {
+            const out = racing && !!entry.parentElement?.matches(uninstalled);
             entry.classList.toggle("livery-knockout", out);
             entry.classList.toggle("livery-knockout-first", out && !previous);
             previous = out;

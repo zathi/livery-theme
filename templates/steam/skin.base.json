@@ -45,13 +45,14 @@
     "Patches": [
         { "MatchRegexString": ".*", "TargetCss": "fonts.css" },
         { "MatchRegexString": ".*", "TargetCss": "base.css" },
+        { "MatchRegexString": ".*", "TargetJs": "js/palette.js" },
         {
-            "MatchRegexString": "^(Steam|Steam Games List|Friends List|Sign in to Steam|Steam Settings|Menu|.* Menu|.*Supernav)$|ModalDialogPopup|FullModalOverlay|friendsui-container|^notificationtoasts_",
+            "MatchRegexString": "^(?!https?://).*",
             "TargetCss": "client.css",
             "TargetJs": "js/livery.js"
         },
         {
-            "MatchRegexString": "^https://(store\\.steampowered\\.com|steamcommunity\\.com|help\\.steampowered\\.com|checkout\\.steampowered\\.com)",
+            "MatchRegexString": "^https://(store\\.steampowered\\.com|steamcommunity\\.com|help\\.steampowered\\.com|checkout\\.steampowered\\.com)(/.*)?$",
             "TargetCss": "webkit.css"
         }
     ]

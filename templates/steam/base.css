@@ -172,11 +172,12 @@ a:hover {
     text-decoration-color: currentColor;
 }
 
-/* ---- Focus: one purple ring everywhere, always visible ---- */
+/* ---- Focus: one purple ring, for the keyboard only ----
+   Steam moves focus to lists and panels by itself and marks the last clicked
+   part with its gamepad classes, so only real controls get the ring. text
+   fields show focus with their purple border */
 
-:focus-visible,
-.gpfocus,
-.gpfocuswithin:not(:has(.gpfocus)) {
+:is(button, a, select, summary, [role="button"], [role="link"], [role="tab"], [role="checkbox"], [role="switch"], [role="menuitem"], .DialogButton):focus-visible {
     outline: 2px solid var(--livery-focus-ring) !important;
     outline-offset: 2px !important;
 }

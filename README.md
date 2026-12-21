@@ -26,7 +26,7 @@ App themes built on [livery](https://github.com/zathi/livery). Five variants, on
 
 ## Steam
 
-The Steam theme needs [Millennium](https://steambrew.app). It points Steam's own colour ramps at livery's tokens, so most of the client follows without naming Steam's hashed classes, then styles the parts by hand: library, game page, downloads, friends and chat, settings, menus, dialogs, notifications, sign-in, and the store and community pages. Big Picture is not covered yet.
+The Steam theme needs [Millennium](https://steambrew.app) 3.7 or later. Most of Steam's client paints with fixed colours, so `js/palette.js` reads Steam's own stylesheets and writes a recoloured copy of every rule that sets a colour, mapped to livery's tokens by role (ground, panel, control, text, line) and by flag (red critical, yellow caution, green ok; Steam's blue becomes neutral ground, and purple where it marks selection or focus). It never names a hashed class, so it follows Steam's updates by itself. It also points Steam's colour ramps at livery, then styles the parts by hand with the readable class names Millennium maps to Steam's current ones: library, game page, downloads, friends and chat, settings, menus, dialogs, notifications, sign-in, and the store and community pages. Big Picture is not covered yet.
 
 Settings, in Millennium's theme settings under "livery":
 

@@ -1,3 +1,3 @@
 /* livery: asphalt grain on the ground only (Dark and Night). cards stay smooth */
 :root:root { --livery-steam-grain: var(--livery-steam-grain-image, none); }
-html, body { background-image: var(--livery-steam-grain) !important; }
+html, body:not(.ContextMenuPopupBody) { background-image: var(--livery-steam-grain) !important; }

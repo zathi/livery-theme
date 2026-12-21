@@ -83,18 +83,28 @@ a:hover { color: var(--livery-text-primary); }
 
 /* ---- Prices: a discount is good news, so it is green. the old price stays quiet ---- */
 
-.discount_block, .discount_prices, .game_purchase_price, .price { background: transparent !important; }
+/* the price box sits on capsule art, so it keeps a solid ground under it */
+.discount_block { background: var(--livery-bg-float) !important; border-radius: var(--livery-radius-key) !important; }
+.discount_prices, .game_purchase_price, .price { background: transparent !important; }
 
 .discount_pct, .bundle_base_discount {
-    background: transparent !important;
+    background: var(--livery-bg-float) !important;
     color: var(--livery-signal-ok) !important;
     box-shadow: inset 0 0 0 1.5px var(--livery-signal-ok) !important;
     border-radius: var(--livery-radius-key) !important;
-    font-family: "Geist Mono", ui-monospace, monospace !important;
+    font-variant-numeric: tabular-nums;
 }
 
 .discount_original_price { color: var(--livery-text-tertiary) !important; }
-.discount_final_price, .game_purchase_price, .price { color: var(--livery-text-primary) !important; font-family: "Geist Mono", ui-monospace, monospace !important; }
+.discount_final_price, .game_purchase_price, .price { color: var(--livery-text-primary) !important; font-variant-numeric: tabular-nums; }
+
+/* store flags on capsules (on wishlist, in library): a quiet label, not Steam blue */
+:is(.ds_flag, .ds_wishlist_flag, .ds_owned_flag, .ds_ignored_flag) {
+    background-color: var(--livery-bg-float) !important;
+    color: var(--livery-text-primary) !important;
+    box-shadow: inset 0 0 0 1px var(--livery-line-default) !important;
+}
+.ds_owned_flag { color: var(--livery-signal-ok) !important; }
 
 /* ---- Cards and panels ---- */
 
@@ -160,3 +170,15 @@ input:focus, textarea:focus, select:focus { border-color: var(--livery-signal-se
 .popup_menu_item:hover, .popup_body .popup_menu_item:hover { background: var(--livery-bg-hover) !important; color: var(--livery-text-primary) !important; }
 
 .newmodal_background { background: var(--livery-steam-scrim) !important; opacity: 1 !important; }
+
+/* ---- Game page: owned, family, review ---- */
+
+/* already in the library: good news, so a green light around a dark bar */
+.game_area_already_owned {
+    background: var(--livery-bg-panel) !important;
+    border-radius: var(--livery-radius-control-l) !important;
+    box-shadow: 0 0 0 1.5px var(--livery-signal-ok), 0 0 14px color-mix(in srgb, var(--livery-signal-ok) 30%, transparent) !important;
+}
+
+.game_area_already_owned .already_in_library { color: var(--livery-text-primary) !important; }
+.game_area_already_owned :is(.ds_owned_flag, .ds_flag) { color: var(--livery-signal-ok) !important; }
