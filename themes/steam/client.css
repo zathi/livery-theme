@@ -368,6 +368,12 @@ button.DialogButton,
 
 .DialogButton:hover:not(:disabled, .Disabled) { background: var(--livery-bg-hover) !important; }
 
+/* held: one step down, and the key gives a little under the finger */
+.DialogButton:active:not(:disabled, .Disabled) {
+    background: var(--livery-bg-group) !important;
+    transform: translateY(1px);
+}
+
 /* primary: chalk on asphalt */
 .DialogButton.Primary,
 .DialogButton:is([type="submit"]) {
@@ -377,6 +383,7 @@ button.DialogButton,
 }
 
 .DialogButton.Primary:hover:not(:disabled, .Disabled) { background: var(--livery-key-inverse-bg) !important; }
+.DialogButton.Primary:active:not(:disabled, .Disabled) { background: color-mix(in srgb, var(--livery-bg-inverse) 82%, var(--livery-bg-ground)) !important; }
 
 .DialogButton:is(:disabled, .Disabled) {
     background: var(--livery-bg-group) !important;
@@ -384,11 +391,43 @@ button.DialogButton,
     border-color: var(--livery-line-subtle) !important;
 }
 
-/* danger: a deep red fill with light text, only where something is destroyed */
+/* danger: deep red ground and soft red words, only where something is
+   destroyed. it is always a two-press (hold to confirm), never a red fill */
 .DialogButton:is(.Danger, .Destructive, .livery-danger) {
-    background: var(--livery-danger-fill) !important;
-    color: var(--livery-text-primary) !important;
+    background: var(--livery-bg-danger) !important;
+    color: var(--livery-text-danger) !important;
     border-color: color-mix(in srgb, var(--livery-signal-critical) 40%, transparent) !important;
+}
+
+/* red words never sit on a hover grey: a danger key lifts within its red */
+.DialogButton:is(.Danger, .Destructive, .livery-danger):hover:not(:disabled, .Disabled) {
+    background: color-mix(in srgb, var(--livery-bg-danger) 70%, var(--livery-danger-fill)) !important;
+}
+
+/* ---- Tooltip: names an unlabelled icon ----
+   panel, r8, 12 px, no shine */
+.TextToolTip {
+    background: var(--livery-bg-panel) !important;
+    color: var(--livery-text-primary) !important;
+    border: 1px solid var(--livery-line-hairline) !important;
+    border-radius: var(--livery-radius-control-s) !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    font-size: 12px !important;
+    padding: 6px 10px !important;
+}
+
+/* ---- Tabs: pills, the current one chalk, no track ---- */
+.TabRowTabs .Tab {
+    border-radius: 14px !important;
+    background: transparent !important;
+    color: var(--livery-text-secondary) !important;
+    box-shadow: none !important;
+}
+.TabRowTabs .Tab:hover { color: var(--livery-text-primary) !important; background: var(--livery-bg-hover) !important; }
+.TabRowTabs .Tab:is(.Selected, .TabSelected, [aria-selected="true"]) {
+    background: var(--livery-bg-inverse) !important;
+    color: var(--livery-text-inverse) !important;
 }
 
 /* ---- Fields ---- */
@@ -415,38 +454,66 @@ button.DialogButton,
 .FieldLabel, .DialogLabel { color: var(--livery-text-secondary) !important; font-weight: 500 !important; }
 .FieldDescription, .DialogBodyText { color: var(--livery-text-tertiary) !important; }
 
-/* ---- Toggle: a key in a slot ---- */
+/* ---- Toggle: a key in a slot ----
+   never a round pill: a 40 x 22 slot, r6, and an 18 x 16 key 3 px in.
+   off: a grey key, raised on a 2 px lip, on the left. on: a chalk key,
+   latched on a 1 px lip, on the right, in a lifted slot. held: the key
+   latches down. Steam slides its key 16 px, which is exactly the travel */
 
-.ToggleRail, .ToggleSwitch .ToggleRail {
-    background: var(--livery-key-bg) !important;
-    border: 1px solid var(--livery-line-default) !important;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4) !important;
+.Toggle:has(> .ToggleRail) {
+    width: 40px !important;
+    height: 22px !important;
+    border-radius: var(--livery-radius-key) !important;
+    margin-inline-end: 2px !important;
 }
 
-.ToggleSwitch, .ToggleSwitch .ToggleSwitch {
-    background: var(--livery-text-disabled) !important;
-    box-shadow: none !important;
-    transition: transform var(--livery-steam-morph) var(--livery-steam-ease), background-color var(--livery-steam-quick) linear !important;
+.Toggle > .ToggleRail {
+    inset: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    background: var(--livery-bg-control) !important;
+    border: none !important;
+    border-radius: var(--livery-radius-key) !important;
+    box-shadow: inset 0 0 0 1px var(--livery-line-default) !important;
 }
 
-:is(.Toggle.On, .On) .ToggleSwitch,
-.Toggle.On .ToggleSwitch {
+.Toggle > .ToggleRail::before { display: none !important; }
+
+.Toggle > .ToggleSwitch {
+    inset-inline-start: 3px !important;
+    top: 3px !important;
+    bottom: auto !important;
+    width: 18px !important;
+    height: 16px !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 4px !important;
+    background: var(--livery-text-tertiary) !important;
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35) !important;
+    transition: transform var(--livery-steam-morph) var(--livery-steam-ease), background-color var(--livery-steam-quick) linear, box-shadow var(--livery-steam-quick) linear !important;
+}
+
+.Toggle.On > .ToggleRail { background: var(--livery-bg-hover) !important; }
+.Toggle.On > .ToggleSwitch {
     background: var(--livery-bg-inverse) !important;
+    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.25) !important;
 }
 
-:is(.Toggle.On, .On) > .ToggleRail { border-color: var(--livery-text-tertiary) !important; }
+.Toggle:active > .ToggleSwitch { box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.25) !important; }
 
 /* ---- Checkbox and radio ---- */
 
+/* 18 x 18, r5: carbon with a line inset; on, chalk with an asphalt check */
 .DialogCheckbox {
     background: var(--livery-bg-control) !important;
-    border: 1px solid var(--livery-line-default) !important;
-    border-radius: 4px !important;
+    border: none !important;
+    border-radius: 5px !important;
+    box-shadow: inset 0 0 0 1px var(--livery-line-default) !important;
 }
 
 .DialogCheckbox.Active, .DialogCheckbox[aria-checked="true"] {
     background: var(--livery-bg-inverse) !important;
-    border-color: var(--livery-bg-inverse) !important;
+    box-shadow: none !important;
 }
 
 .DialogCheckbox :is(svg, path) { color: var(--livery-text-inverse) !important; }
@@ -470,9 +537,9 @@ svg stop:is([stop-color="#00ccff"], [stop-color="#2d73ff"]) { stop-color: curren
 /* ---- Menus ---- */
 
 :is(.contextMenu, .SuperNavMenu .MenuPopup, .NotificationsMenu) {
-    background: var(--livery-bg-float) !important;
-    border: 1px solid var(--livery-line-default) !important;
-    border-radius: var(--livery-radius-control-l) !important;
+    background: var(--livery-bg-panel) !important;
+    border: 1px solid var(--livery-line-hairline) !important;
+    border-radius: 14px !important;
     box-shadow: var(--livery-elevation-floating) !important;
 }
 
@@ -484,10 +551,35 @@ svg stop:is([stop-color="#00ccff"], [stop-color="#2d73ff"]) { stop-color: curren
     box-shadow: none !important;
 }
 
-/* most menus open as their own small window: the window is the edge, so
-   square corners and no shadow, or the desktop shows in the corners */
-.ContextMenuPopupBody { background: var(--livery-bg-float) !important; background-image: none !important; }
+/* most menus open as their own small window. livery.js asks Steam to make
+   those windows see-through and marks them livery-clear: then the window
+   is invisible and the menu is a rounded float with a hairline edge. a
+   window Steam made before livery could ask stays opaque: there the window
+   is the edge, square, or black corners would show. the window is cut to
+   the menu's own size, so a shadow would be clipped: the hairline does it */
+.ContextMenuPopupBody { background: var(--livery-bg-panel) !important; background-image: none !important; }
 .ContextMenuPopupBody .contextMenu { border-radius: 0 !important; box-shadow: none !important; }
+
+html.livery-clear,
+html.livery-clear body.ContextMenuPopupBody,
+html.livery-clear body.ContextMenuPopupBody > div {
+    background: transparent !important;
+    background-image: none !important;
+}
+html.livery-clear .ContextMenuPopupBody .contextMenu {
+    box-sizing: border-box !important;
+    border: 1px solid var(--livery-line-hairline) !important;
+    border-radius: 14px !important;
+    overflow: hidden !important;
+}
+
+/* the menu part: r14, 6 px in, rows 32 high and r8, so a lit row sits
+   inset with its own corners */
+.contextMenu .contextMenuContents { padding: 6px !important; }
+:is(.contextMenu, .SuperNavMenu .MenuPopup) :is(.contextMenuItem, .MenuItem):not(.Separator, hr) {
+    min-height: 32px !important;
+    box-sizing: border-box !important;
+}
 
 :is(.contextMenuItem, .MenuItem) {
     color: var(--livery-text-body) !important;
@@ -502,7 +594,19 @@ svg stop:is([stop-color="#00ccff"], [stop-color="#2d73ff"]) { stop-color: curren
 
 :is(.contextMenuItem, .MenuItem).Disabled { color: var(--livery-text-disabled) !important; }
 
-.contextMenu .Separator, .MenuSeparator { background: var(--livery-line-subtle) !important; height: 1px !important; }
+.contextMenu .Separator, .MenuSeparator {
+    background: var(--livery-line-subtle) !important;
+    height: 1px !important;
+    min-height: 0 !important;
+    border: none !important;
+    width: auto !important;
+    margin: 4px 8px !important;
+    padding: 0 !important;
+}
+
+/* the mark on a chosen row (status, sort, view) is chalk, as the row's
+   own words are when lit: a check is a state, not a signal */
+:is(.contextMenuItem, .MenuItem) :is(.StatusEntry .Icon, svg) { color: var(--livery-text-primary) !important; }
 
 /* Steam draws a separator as the top border of the next row, which bends
    with the row's corners. livery draws it straight, between the rows */
@@ -513,9 +617,19 @@ svg stop:is([stop-color="#00ccff"], [stop-color="#2d73ff"]) { stop-color: curren
     background: var(--livery-line-subtle) !important;
 }
 
+/* a select opens the same menu part under itself */
+.DialogDropDownMenu {
+    background: var(--livery-bg-panel) !important;
+    border: 1px solid var(--livery-line-hairline) !important;
+    border-radius: 14px !important;
+    box-shadow: var(--livery-elevation-floating) !important;
+    padding: 6px !important;
+}
+
 /* dropdown lists (sort by, language, region): the focused row is lifted
    ground with a purple point at its edge, the same as a selected list row */
 .DialogDropDownMenu_Item {
+    min-height: 32px !important;
     color: var(--livery-text-body) !important;
     background: transparent !important;
     border-radius: var(--livery-radius-control-s) !important;
@@ -677,8 +791,10 @@ svg stop:is([stop-color="#00ccff"], [stop-color="#2d73ff"]) { stop-color: curren
 .DownloadsPage .DownloadGraph .GraphLine { stroke: var(--livery-data-2) !important; }
 .DownloadsPage .DownloadGraph .GraphBarWrapper:hover .DiskPoint { color: var(--livery-data-2) !important; }
 
-/* the active download is busy: a blue ring on its card */
-.DownloadsPage .SectionItem:has(.ProgressDetails):first-of-type { box-shadow: var(--livery-steam-lit-ask) !important; }
+/* the active download is busy: a blue ring on its card. only the card at
+   the top: rows in the queue and finished rows carry progress figures too,
+   and each sits alone in its own wrapper, so they get no ring */
+.DownloadsPage .DownloadSectionActiveItem:not(.Suspended, :has(.Suspended)) { box-shadow: var(--livery-steam-lit-ask) !important; }
 
 .DownloadsPage .RemoveFromQueue:hover { color: var(--livery-text-danger) !important; }
 

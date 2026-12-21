@@ -40,6 +40,68 @@
     }
     const S = (selector) => selector.replace(/\.([A-Za-z][\w-]*)/g, (m, name) => `:is(${hashes(name)})`);
 
+    /* ---- clear menu windows ----
+       most menus open as their own small window, and on Linux Steam makes
+       those opaque: a rounded menu would show black square corners. Steam
+       already builds composited, see-through windows for its toasts; this
+       asks for the same when a menu window is created, and marks the window
+       so client.css rounds only the menus that really are see-through. the
+       windows are made by the shared context, the main window's opener */
+    (function clearMenus() {
+        const manager = window.opener?.g_PopupManager;
+        const Popup = manager?.constructor;
+        if (typeof Popup?.CreatePopup !== "function" || Popup.__liveryMenus) return;
+        Popup.__liveryMenus = true;
+        const COMPOSITED = 256, TRANSPARENT_PARENT = 4194304;
+        const isMenu = (params) => /\bContextMenuPopupBody\b/.test(params?.body_class || "");
+        const isClear = (params) => /\blivery-clear\b/.test(params?.html_class || "");
+        const clear = (params) => {
+            params.eCreationFlags = (params.eCreationFlags || 0) | COMPOSITED | TRANSPARENT_PARENT;
+            if (!isClear(params)) params.html_class = ((params.html_class || "") + " livery-clear").trim();
+        };
+        const create = Popup.CreatePopup;
+        Popup.CreatePopup = function (name, params) {
+            try { if (isMenu(params)) clear(params); } catch (e) { /* leave Steam's own */ }
+            return create.call(this, name, params);
+        };
+
+        /* the title bar and nav menus are made, hidden, before this runs. a
+           hidden one is closed and made again at once with the same name, so
+           Steam's menu keeps its window; one that is open waits for later */
+        const wait = (test) => new Promise((done) => {
+            let n = 0;
+            const tick = () => (test() || ++n > 80) ? done() : setTimeout(tick, 25);
+            tick();
+        });
+        async function remake() {
+            let left = 0;
+            for (const popup of [...manager.GetPopups()]) {
+                const params = popup?.m_rgParams;
+                if (!isMenu(params) || typeof popup.Show !== "function") continue;
+                if (isClear(params) || popup.window?.document?.documentElement?.classList.contains("livery-clear")) continue;
+                if (popup.BIsVisible?.() || !popup.m_bCreated) { left++; continue; }
+                const name = popup.GetName?.();
+                try {
+                    clear(params);
+                    popup.window?.SteamClient?.Window?.SetHideOnClose?.(false);
+                    popup.Close();
+                    // Show() would reuse a window that is closing: wait until
+                    // Steam has let go of the old one
+                    await wait(() => popup.BIsClosed() && !manager.GetExistingPopup(name));
+                    for (let i = 0; i < 3 && !popup.window?.document?.body; i++) {
+                        popup.Show(0);
+                        await wait(() => popup.window?.document?.body);
+                    }
+                    popup.window?.SteamClient?.Window?.SetHideOnClose?.(!!params.bHideOnClose);
+                } catch (e) { /* this one stays square */ }
+            }
+            return left;
+        }
+        let tries = 0;
+        const again = async () => { if (await remake() && ++tries < 30) setTimeout(again, 2000); };
+        setTimeout(again, 1500);
+    })();
+
     /* the page the main window shows: Steam routes in memory, not in the address */
     const shownApp = () => {
         let path = "";
@@ -228,10 +290,12 @@
        original click through. Steam's own text is never touched: the label is
        a layer of ours over it, removed when the key disarms */
 
+    /* only the key that commits asks for the hold: a destructive button
+       inside Steam's own confirmation dialog. a menu item that only opens
+       that dialog is a plain click, so nothing asks twice */
     const DANGER_BUTTON = /^(uninstall|delete|remove|desinstalar|excluir|apagar|remover)\b/i;
-    const DANGER_ITEM = /^(uninstall|desinstalar)\b/i;
     const HOLD = { en: "hold to ", pt: "segure para " };
-    const ITEM = ".contextMenuItem, .MenuItem";
+    const DIALOG = ".ModalPosition, .ModalDialogPopup, .DialogContent, .GenericConfirmDialog";
     let armed = null;
     let disarm = 0;
     let hold = 0;
@@ -247,11 +311,12 @@
 
     function dangerous(target) {
         if (!target?.closest || !on("--livery-steam-hold")) return null;
-        const item = target.closest(S(ITEM));
-        if (item) return DANGER_ITEM.test(own(item)) ? item : null;
         const button = target.closest(".DialogButton, button");
-        if (!button) return null;
-        return DANGER_BUTTON.test(own(button)) ? button : null;
+        if (!button || !DANGER_BUTTON.test(own(button))) return null;
+        if (button.closest(S(".contextMenu, .contextMenuItem, .MenuItem"))) return null;
+        const inDialog = button.closest(S(DIALOG)) || button.closest('[role="dialog"], [role="alertdialog"]')
+            || document.body.matches(S(".ModalDialogPopup, .PopupFullWindow"));
+        return inDialog ? button : null;
     }
 
     function words(el) {
@@ -304,13 +369,6 @@
         arm(el);
     }, true);
 
-    // menus may act on the press or the release itself: until a full hold,
-    // those stay ours on a danger item
-    function swallow(event) {
-        const el = dangerous(event.target);
-        if (el && el !== confirmed && el.matches(S(ITEM))) event.stopImmediatePropagation();
-    }
-
     function start(event) {
         const el = dangerous(event.target);
         if (!el || el !== armed) return;
@@ -333,10 +391,8 @@
         arm(armed); // let go early: armed again, three fresh seconds
     }
 
-    document.addEventListener("pointerdown", (e) => { swallow(e); start(e); }, true);
-    document.addEventListener("pointerup", (e) => { swallow(e); stop(); }, true);
-    document.addEventListener("mousedown", swallow, true);
-    document.addEventListener("mouseup", swallow, true);
+    document.addEventListener("pointerdown", start, true);
+    document.addEventListener("pointerup", stop, true);
     document.addEventListener("pointercancel", stop, true);
     document.addEventListener("keydown", (e) => {
         if ((e.key === "Enter" || e.key === " ") && !e.repeat) start(e);

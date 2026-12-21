@@ -29,8 +29,6 @@
     pointer-events: none;
 }
 
-.contextMenuItem > .livery-hold, .MenuItem > .livery-hold { justify-content: flex-start; }
-
 /* a dialog key keeps its width: the label may take two lines, the sectors
    sit along its foot */
 .DialogButton > .livery-hold {

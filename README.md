@@ -32,7 +32,7 @@ Settings, in Millennium's theme settings under "livery":
 
 - **Variant**: Dark, Light, High Contrast, Night or OLED
 - **Grain**: the asphalt grain on the ground (Dark and Night only)
-- **Hold to confirm**: uninstall and delete ask twice, in the game's context menu and in Steam's own confirmation dialog. The first press arms the key: it says "hold to uninstall" (in the client's language) and three sectors drain over 3 s. Then you hold it for 1.82 s. Letting go early cancels, and Esc disarms
+- **Hold to confirm**: the last uninstall or delete key, in Steam's own confirmation dialog, asks for a hold; the menu item that opens the dialog stays a plain click. The first press arms the key: it says "hold to uninstall" (in the client's language) and three sectors drain over 3 s. Then you hold it for 1.82 s. Letting go early cancels, and Esc disarms
 - **Racing details**: small details that show only when something happens
   - rain light: offline
   - pit limiter: a throttled download
@@ -49,6 +49,8 @@ Settings, in Millennium's theme settings under "livery":
   - knockout: games that are not installed
 
 Play is neutral chalk, like every main action in livery, and lights green only while the game runs.
+
+Menus are livery's menu part: a rounded panel with a hairline edge, rows inset with their own corners, separators inset and checks in chalk. Most of Steam's menus (the title bar menus, the nav menus, the account menu, submenus) open as small windows of their own, which Steam makes opaque on Linux; `js/livery.js` asks Steam to make those windows composited, the same kind it uses for its toasts, so their corners are truly see-through. The few menu windows Steam has already made when the theme loads are made again, hidden, the moment the theme starts; a menu window that somehow stays opaque keeps square corners rather than show black ones. Controls follow livery's parts too: the toggle is the key in a slot, checkboxes are 18 px with r5, the danger key is deep red with soft red words, tooltips and tabs are panels and pills.
 
 ![livery for steam](themes/steam/assets/splash.png)
 
