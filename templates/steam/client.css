@@ -120,7 +120,7 @@
 .SearchBar, .SearchInput {
     background: var(--livery-bg-control) !important;
     border: 1px solid var(--livery-line-default) !important;
-    border-radius: var(--livery-radius-control-s) !important;
+    border-radius: var(--livery-radius-control) !important;
     color: var(--livery-text-primary) !important;
 }
 
@@ -137,9 +137,30 @@
 
 :is(.Installed, .Uninstalled):hover { background: var(--livery-bg-hover) !important; }
 
+/* rows are keys in the panel: inset from its edges, so the hover and the
+   selection never touch the border */
+.LeftListSizableContainer :is(.Installed, .Uninstalled) {
+    position: relative;
+    margin: 0 6px !important;
+    border-radius: var(--livery-radius-control-s) !important;
+}
+
 :is(.Installed, .Uninstalled).Selected {
     background: var(--livery-bg-hover) !important;
-    box-shadow: inset 2px 0 0 var(--livery-signal-select) !important;
+    box-shadow: none !important;
+}
+
+/* the purple bar stays straight inside the rounded row */
+:is(.Installed, .Uninstalled).Selected::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 5px;
+    bottom: 5px;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--livery-signal-select);
+    pointer-events: none;
 }
 
 :is(.Installed, .Uninstalled).Selected .GameListEntryContainer { color: var(--livery-text-primary) !important; }
@@ -182,7 +203,16 @@
     box-shadow: none !important;
 }
 
-/* the sticky play bar: panel glass with one hairline under it */
+/* the hero art is a card: inset from the page edges, 20 px corners. the clip
+   also keeps Steam's blurred copy of the art from spilling down the page */
+.AppDetailsMain .HeaderBackgroundImage {
+    clip-path: inset(12px 20px 0 20px round var(--livery-radius-card));
+}
+
+.AppDetailsMain .HeaderFeatures { transform: translate(-12px, 8px); }
+
+/* the play area is the card under it, the same width. the sticky copy
+   floats over the page as panel glass */
 .AppDetailsMain .PlayBar,
 .AppDetailsMain .PlayBar > .InnerContainer {
     background: transparent !important;
@@ -192,9 +222,19 @@
 
 .AppDetailsMain .PlayBar.Glassy > .InnerContainer,
 .AppDetailsMain .PlayBar > .InnerContainer {
+    margin: 8px 20px 0 !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
     background: color-mix(in srgb, var(--livery-bg-panel) 92%, transparent) !important;
-    border-bottom: 1px solid var(--livery-line-subtle) !important;
+    border: 1px solid var(--livery-line-subtle) !important;
+    border-radius: var(--livery-radius-card) !important;
     backdrop-filter: blur(16px);
+}
+
+/* the review prompt and other spotlights are cards too */
+.AppDetailsMain .Spotlights .ReviewContainer {
+    border-radius: var(--livery-radius-card) !important;
+    overflow: hidden;
 }
 
 .AppDetailsMain .StickyHeaderShadow { display: none !important; }
@@ -288,6 +328,7 @@ html[data-livery-running] .AppDetailsMain .PlayButton .ButtonText {
     border: 1px solid var(--livery-line-subtle) !important;
     border-radius: var(--livery-radius-card) !important;
     box-shadow: none !important;
+    overflow: hidden;
 }
 
 .AppDetailsMain .AppDetailsSectionContainer .AppDetailsSectionContainer { border: none !important; background: transparent !important; }
@@ -356,7 +397,7 @@ button.DialogButton,
     background: var(--livery-bg-control) !important;
     color: var(--livery-text-primary) !important;
     border: 1px solid var(--livery-line-default) !important;
-    border-radius: var(--livery-radius-control-s) !important;
+    border-radius: var(--livery-radius-control) !important;
     box-shadow: none !important;
     caret-color: var(--livery-signal-select);
 }
@@ -463,6 +504,15 @@ svg stop:is([stop-color="#00ccff"], [stop-color="#2d73ff"]) { stop-color: curren
 
 .contextMenu .Separator, .MenuSeparator { background: var(--livery-line-subtle) !important; height: 1px !important; }
 
+/* Steam draws a separator as the top border of the next row, which bends
+   with the row's corners. livery draws it straight, between the rows */
+.ContextMenuSeparator + :is(.contextMenuItem, .MenuItem) { border-top: none !important; }
+.ContextMenuSeparator {
+    height: 1px !important;
+    margin: 4px 8px !important;
+    background: var(--livery-line-subtle) !important;
+}
+
 /* dropdown lists (sort by, language, region): the focused row is lifted
    ground with a purple point at its edge, the same as a selected list row */
 .DialogDropDownMenu_Item {
@@ -490,7 +540,7 @@ svg stop:is([stop-color="#00ccff"], [stop-color="#2d73ff"]) { stop-color: curren
 
 .ModalPosition .DialogContent {
     border: 1px solid var(--livery-line-default) !important;
-    border-radius: var(--livery-radius-card) !important;
+    border-radius: var(--livery-radius-control-l) !important;
     box-shadow: var(--livery-elevation-overlay) !important;
 }
 
@@ -523,6 +573,10 @@ svg stop:is([stop-color="#00ccff"], [stop-color="#2d73ff"]) { stop-color: curren
 .PagedSettingsDialog_Title { color: var(--livery-text-primary) !important; font-weight: 500 !important; }
 
 .PagedSettingsDialog_PageListItem {
+    position: relative;
+    margin: 0 8px !important;
+    padding-left: 16px !important;
+    border-radius: var(--livery-radius-control-s) !important;
     color: var(--livery-text-secondary) !important;
     background: transparent !important;
     background-image: none !important;
@@ -534,7 +588,18 @@ svg stop:is([stop-color="#00ccff"], [stop-color="#2d73ff"]) { stop-color: curren
 .PagedSettingsDialog_PageListItem.Active {
     background: var(--livery-bg-hover) !important;
     color: var(--livery-text-primary) !important;
-    box-shadow: inset 2px 0 0 var(--livery-signal-select) !important;
+    box-shadow: none !important;
+}
+
+.PagedSettingsDialog_PageListItem.Active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 10px;
+    bottom: 10px;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--livery-signal-select);
 }
 
 .PagedSettingsDialog_PageListItem :is(svg, path) { fill: currentColor; }
@@ -558,10 +623,18 @@ svg stop:is([stop-color="#00ccff"], [stop-color="#2d73ff"]) { stop-color: curren
     border-radius: var(--livery-radius-pill) !important;
 }
 
-:is(.ProgressBar, .ProgressPercentageAndBar [class*="Bar"]) > * {
+:is(.ProgressBar, .ProgressPercentageAndBar [class*="Bar"]) > :not(.Columns) {
     background: var(--livery-bg-inverse) !important;
     border-radius: var(--livery-radius-pill) !important;
 }
+
+/* Steam's newer bar (achievements): a grid, the unlocked share in chalk */
+.ProgressBar:has(> .Columns > .Unlocked) { background: transparent !important; height: auto !important; }
+.Columns.Columns:has(> .Unlocked) {
+    background: var(--livery-line-default) !important;
+    border-radius: var(--livery-radius-pill) !important;
+}
+.Columns.Columns:has(> .Unlocked) > .Unlocked { background: var(--livery-bg-inverse) !important; }
 
 /* thin gaps at a third and two thirds read as sectors */
 .ProgressPercentageAndBar [class*="Bar"] {
@@ -618,7 +691,7 @@ svg stop:is([stop-color="#00ccff"], [stop-color="#2d73ff"]) { stop-color: curren
 
 .friendListHeaderContainer, .titleBarContainer { background: var(--livery-bg-panel) !important; border-bottom: 1px solid var(--livery-line-subtle) !important; }
 
-.friend { border-radius: var(--livery-radius-control-s) !important; }
+.friend { border-radius: var(--livery-radius-control-s) !important; margin: 0 6px !important; }
 .friend:hover { background: var(--livery-bg-hover) !important; }
 
 /* status is a flag: in game green, online blue, away dimmed, offline quiet */

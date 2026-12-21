@@ -75,25 +75,123 @@ html[data-livery-offline] body::before {
     border: 1px solid var(--livery-text-primary);
 }
 
-/* five lights: pressing Play lights five red points one by one, then all go out */
+/* five lights: pressing Play turns the key into the gantry. five red points
+   light one by one inside it, 200 ms apart, all go out together, then the key
+   is lit green until the game runs. js/livery.js adds the gantry */
+.AppDetailsMain .PlayBar .PlayButtonContainer:is(.livery-launching, .livery-lit) { position: relative; }
+
+.AppDetailsMain .PlayBar .PlayButtonContainer > .livery-lights { background: var(--livery-bg-control) !important; box-shadow: none !important; }
+
 .livery-lights {
     position: absolute;
-    top: -10px;
-    left: 50%;
+    inset: 0;
+    z-index: 2;
     display: flex;
-    gap: 6px;
-    transform: translateX(-50%);
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--livery-bg-control);
+    border-radius: inherit;
     pointer-events: none;
 }
 
 .livery-lights i {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
-    background: var(--livery-line-default);
+    background: var(--livery-bg-danger);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--livery-signal-critical) 22%, transparent);
 }
 
-.livery-lights i.on { background: var(--livery-signal-critical); box-shadow: 0 0 8px var(--livery-signal-critical); }
+.livery-lights i.on {
+    background: var(--livery-signal-critical);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--livery-signal-critical) 60%, transparent);
+}
+
+/* lights out: the key is lit, the same as a running game */
+.AppDetailsMain .PlayBar .PlayButtonContainer.livery-lit { box-shadow: var(--livery-steam-lit-ok) !important; }
+.AppDetailsMain .PlayBar .PlayButtonContainer.livery-lit.livery-lit > * {
+    background: var(--livery-bg-control) !important;
+    color: var(--livery-text-primary) !important;
+}
+.AppDetailsMain .PlayBar .PlayButtonContainer.livery-lit.livery-lit * :is(svg, path, polygon),
+.AppDetailsMain .PlayBar .PlayButtonContainer.livery-lit .ButtonText { color: var(--livery-text-primary) !important; }
+
+/* heartbeat: a running game's point in the library list beats, slowly */
+.LeftListSizableContainer .Running > .GameListEntryContainer::after {
+    content: "";
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-top: -3px;
+    border-radius: 50%;
+    background: var(--livery-signal-ok);
+    box-shadow: 0 0 4px color-mix(in srgb, var(--livery-signal-ok) 18%, transparent);
+    animation: livery-beat 1.2s linear infinite;
+    pointer-events: none;
+}
+
+/* lub, dub, rest: opacity only */
+@keyframes livery-beat {
+    0%, 100% { opacity: 0.45; }
+    10% { opacity: 1; }
+    21% { opacity: 0.6; }
+    31% { opacity: 0.9; }
+    50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .LeftListSizableContainer .Running > .GameListEntryContainer::after { animation: none !important; opacity: 1; }
+}
+
+/* sectors: an achievement bar is three segments with gaps, chalk. 100% stays chalk */
+.Columns.Columns.Columns:has(> .Unlocked) {
+    height: 4px !important;
+    border-radius: 2px !important;
+    -webkit-mask: linear-gradient(90deg, #000 0 calc(33.333% - 2px), transparent 0 calc(33.333% + 1px),
+        #000 0 calc(66.666% - 1px), transparent 0 calc(66.666% + 2px), #000 0);
+}
+
+/* timing tower: friends in a game rise to the top of their group, tight
+   rows, the game in mono. Steam's groups, order and collapse stay its own */
+.friendGroup .groupList { display: flex !important; flex-direction: column; }
+.friendGroup .groupList > .friendCategoryContainer:has(> .friend.ingame) { order: -1; }
+.friend.ingame { min-height: 0 !important; height: 36px !important; }
+.friend.ingame .gameName {
+    color: var(--livery-text-secondary) !important;
+    font-family: "Geist Mono", ui-monospace, monospace !important;
+    font-size: 11px !important;
+}
+
+/* personal best: the last session was this game's longest. a purple point */
+.AppDetailsMain .PlayBar .LastPlayed[data-livery-best] > :first-child::after {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-left: 6px;
+    vertical-align: 1px;
+    border-radius: 50%;
+    background: var(--livery-signal-select);
+}
+
+/* garage 56: a game on a beta branch carries a small chip by its name */
+[data-livery-beta]::after,
+.AppDetailsMain .PlayBar .StatusAndStats[data-livery-beta]::before {
+    content: "56";
+    display: inline-block;
+    padding: 0 4px;
+    font: 500 10px/14px "Geist Mono", ui-monospace, monospace;
+    color: var(--livery-text-secondary);
+    background: var(--livery-bg-control);
+    border: 1px solid var(--livery-line-subtle);
+    border-radius: var(--livery-radius-key);
+}
+
+span[data-livery-beta]::after { margin-left: 6px; vertical-align: 1px; }
+.AppDetailsMain .PlayBar .StatusAndStats[data-livery-beta]::before { align-self: center; margin-right: 12px; }
 
 /* purple: a rare achievement (5% or fewer players) gets a purple point */
 [data-livery-purple] { position: relative; }
@@ -121,4 +219,13 @@ html[data-livery-offline] body::before {
 
 /* knockout: games that are not installed sit below a thin red line, dimmed */
 .livery-knockout { opacity: 0.55; }
-.livery-knockout-first { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--livery-signal-critical) 70%, transparent) !important; }
+.livery-knockout-first::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    top: 0;
+    height: 1px;
+    background: color-mix(in srgb, var(--livery-signal-critical) 70%, transparent);
+    pointer-events: none;
+}

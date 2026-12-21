@@ -1,43 +1,87 @@
 /* livery: hold to confirm. js/livery.js reads this switch */
 :root { --livery-steam-hold: on; }
 
-/* armed: the label says "hold", three sectors drain over 3 s */
-.DialogButton.livery-armed.livery-armed,
-.livery-armed {
+/* armed: deep red, and a layer of ours over Steam's label: "hold to
+   uninstall" and three sectors that drain, one a second */
+.livery-armed.livery-armed.livery-armed.livery-armed.livery-armed {
     position: relative !important;
-    background: var(--livery-danger-fill) !important;
-    color: var(--livery-text-primary) !important;
-    border-color: var(--livery-signal-critical) !important;
     overflow: hidden !important;
+    background: var(--livery-danger-fill) !important;
+    color: transparent !important;
 }
 
-.DialogButton.livery-armed.livery-armed::after,
-.livery-armed::after {
-    content: "";
-    position: absolute;
-    left: 8px;
-    right: 8px;
-    bottom: 4px;
-    height: 2px;
-    background: var(--livery-text-primary);
-    -webkit-mask: linear-gradient(90deg, #000 0 calc(33.33% - 2px), transparent 0 calc(33.33% + 2px),
-        #000 0 calc(66.66% - 2px), transparent 0 calc(66.66% + 2px), #000 0);
-    transform-origin: left;
-    animation: livery-drain var(--livery-duration-armed) linear forwards;
-}
+.DialogButton.livery-armed.livery-armed { border-color: var(--livery-signal-critical) !important; }
 
-/* holding: the fill grows to 1.82 s, letting go early cancels */
-.livery-holding::before {
-    content: "";
+.livery-armed > :not(.livery-hold) { visibility: hidden !important; }
+
+.livery-hold {
     position: absolute;
     inset: 0;
-    background: var(--livery-signal-critical);
-    opacity: 0.35;
-    transform-origin: left;
-    animation: livery-fill var(--livery-duration-hold) linear forwards;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: inherit;
+    color: var(--livery-text-primary);
+    font: inherit;
+    white-space: nowrap;
+    pointer-events: none;
 }
 
-.livery-hold-label { position: relative; z-index: 1; font-variant-numeric: tabular-nums; }
+.contextMenuItem > .livery-hold, .MenuItem > .livery-hold { justify-content: flex-start; }
 
-@keyframes livery-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+/* a dialog key keeps its width: the label may take two lines, the sectors
+   sit along its foot */
+.DialogButton > .livery-hold {
+    padding: 0 8px 7px;
+    font-size: 12px;
+    line-height: 1.05;
+    white-space: normal;
+    text-align: center;
+}
+
+.DialogButton > .livery-hold .livery-hold-sectors {
+    position: absolute;
+    left: 50%;
+    bottom: 3px;
+    width: 27px;
+    gap: 2px;
+    transform: translateX(-50%);
+}
+
+.DialogButton > .livery-hold .livery-hold-sectors i { height: 3px; }
+.livery-hold b { font-weight: 500; }
+
+.livery-hold-sectors { display: inline-flex; gap: 3px; width: 35px; flex: none; }
+
+.livery-hold-sectors i {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--livery-text-danger);
+}
+
+.livery-armed:not(.livery-holding) .livery-hold-sectors i { animation: livery-sector-out 0s linear forwards; }
+.livery-armed:not(.livery-holding) .livery-hold-sectors i:nth-child(3) { animation-delay: calc(var(--livery-duration-armed) / 3); }
+.livery-armed:not(.livery-holding) .livery-hold-sectors i:nth-child(2) { animation-delay: calc(var(--livery-duration-armed) * 2 / 3); }
+.livery-armed:not(.livery-holding) .livery-hold-sectors i:nth-child(1) { animation-delay: var(--livery-duration-armed); }
+
+@keyframes livery-sector-out { to { background: color-mix(in srgb, var(--livery-text-danger) 22%, transparent); } }
+
+/* holding: the key fills to 1.82 s, letting go early cancels */
+.livery-holding.livery-holding.livery-holding::before {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 0 !important;
+    background: var(--livery-signal-critical) !important;
+    border: none !important;
+    border-radius: 0 !important;
+    opacity: 0.4 !important;
+    transform-origin: left !important;
+    animation: livery-fill var(--livery-duration-hold) linear forwards !important;
+}
+
 @keyframes livery-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }

@@ -32,14 +32,19 @@ Settings, in Millennium's theme settings under "livery":
 
 - **Variant**: Dark, Light, High Contrast, Night or OLED
 - **Grain**: the asphalt grain on the ground (Dark and Night only)
-- **Hold to confirm**: uninstall and delete ask twice. The first press arms the button, then you hold it for 1.82 s. Letting go early cancels, and Esc disarms
+- **Hold to confirm**: uninstall and delete ask twice, in the game's context menu and in Steam's own confirmation dialog. The first press arms the key: it says "hold to uninstall" (in the client's language) and three sectors drain over 3 s. Then you hold it for 1.82 s. Letting go early cancels, and Esc disarms
 - **Racing details**: small details that show only when something happens
   - rain light: offline
   - pit limiter: a throttled download
   - parc fermé: Play locked while the game updates
   - chequer: a finished download
-  - five lights: pressing Play
+  - five lights: pressing Play turns the key into the gantry, five red points light and go out, then the key lights green
+  - heartbeat: a running game's point in the library list beats slowly
   - purple: a rare achievement
+  - sectors: achievement progress in three segments
+  - personal best: a purple point by "Last played" when the last session was that game's longest. Steam keeps no per-session history, so the theme keeps the last ten session lengths per game in the client's local storage, from when a game starts and stops; the first session never shows it
+  - garage 56: a small "56" chip on games that run a beta branch
+  - timing tower: in the friends list, friends in a game rise to the top of their group
   - position lights: what waits in the download queue
   - knockout: games that are not installed
 

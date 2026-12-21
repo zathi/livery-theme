@@ -24,7 +24,7 @@
             }
         },
         "Hold to confirm": {
-            "description": "Uninstall and delete ask twice: the first press arms the button, then hold it for 1.82 s",
+            "description": "Uninstall and delete ask twice, in menus and dialogs: the first press arms the button, then hold it for 1.82 s",
             "tab": "livery",
             "default": "On",
             "values": {
@@ -33,7 +33,7 @@
             }
         },
         "Racing details": {
-            "description": "Small details from racing that only show when something happens: offline, throttled downloads, updates, finished downloads",
+            "description": "Small details from racing that only show when something happens: launching a game, offline, throttled downloads, updates, finished downloads, a personal best, a beta branch, friends in game",
             "tab": "livery",
             "default": "On",
             "values": {
