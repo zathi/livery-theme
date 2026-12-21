@@ -172,6 +172,34 @@
         if (isRunning) document.querySelectorAll(".livery-lit").forEach((el) => el.classList.remove("livery-lit"));
     }
 
+    /* ---- tyre compounds: the status you chose ----
+       your own status is a compound: online soft, away medium, invisible
+       hard. choosing offline takes the tyres off and turns the rain light on.
+       friends keep their plain status colours */
+    const COMPOUND = { 1: "soft", 3: "medium", 4: "medium", 7: "hard", 0: "off" };
+
+    function chosen() {
+        try {
+            const self = (window.g_FriendsUIApp || window.opener?.g_FriendsUIApp)?.FriendStore?.m_self?.m_persona;
+            if (!self?.m_bStatusInitialized) return null;
+            return COMPOUND[self.m_ePersonaState] || null;
+        } catch (e) { return null; }
+    }
+
+    let lastTyre;
+    function compound() {
+        const show = racing();
+        const tyre = show ? chosen() : null;
+        if (tyre) root.setAttribute("data-livery-compound", tyre); else root.removeAttribute("data-livery-compound");
+        if (tyre !== lastTyre) { lastTyre = tyre; offline(); }
+        // the status menu lists Online, Away, Invisible and Offline, in that order
+        const entries = [...document.querySelectorAll(S(".StatusEntry"))];
+        entries.forEach((el, i) => {
+            const mark = show && entries.length === 4 ? ["soft", "medium", "hard", null][i] : null;
+            if (mark) el.setAttribute("data-livery-compound", mark); else el.removeAttribute("data-livery-compound");
+        });
+    }
+
     /* ---- rain light: offline ---- */
 
     async function offline() {
@@ -180,7 +208,7 @@
             const mode = await window.SteamClient?.User?.GetOfflineMode?.();
             if (mode === true) off = true;
         } catch (e) { /* not available here */ }
-        root.toggleAttribute("data-livery-offline", racing() && off);
+        root.toggleAttribute("data-livery-offline", racing() && (off || chosen() === "off"));
     }
 
     /* ---- five lights: pressing Play turns the key into the gantry ----
@@ -699,6 +727,25 @@
         });
     }
 
+    /* ---- the install dialog's drive list: the picked drive ----
+       Steam marks the picked row with a class that has no readable name, so
+       the row says it itself, from the "active" its own component holds */
+    function pickedFolder() {
+        document.querySelectorAll(S(".FolderSelector .FolderOption")).forEach((row) => {
+            let fiber = row[Object.keys(row).find((k) => k.startsWith("__reactFiber"))];
+            // the node keeps the fiber it was made with; the live one carries its current class
+            const props = row[Object.keys(row).find((k) => k.startsWith("__reactProps"))];
+            if (fiber?.alternate && fiber.memoizedProps?.className !== props?.className) fiber = fiber.alternate;
+            for (let i = 0; fiber && i < 6; i++, fiber = fiber.return) {
+                const props = fiber.memoizedProps;
+                if (props && "folder" in props && "active" in props) {
+                    row.toggleAttribute("data-livery-picked", !!props.active);
+                    return;
+                }
+            }
+        });
+    }
+
     /* ---- marks that follow what Steam renders ---- */
 
     function marks() {
@@ -759,7 +806,7 @@
             text(mine(el, "livery-delta"), signed(delta, (delta / 60).toFixed(1) + " h"));
         });
         // each part on its own: one that fails never stops the others
-        for (const part of [() => noted(show, id), shiftLights, footerFlag, downloadsPage, storageTower, podium, maxed, dayRuler, dates]) {
+        for (const part of [() => noted(show, id), shiftLights, footerFlag, downloadsPage, storageTower, podium, maxed, dayRuler, dates, pickedFolder, compound]) {
             try { part(show); } catch (e) { /* Steam changed under this part; it waits for the next pass */ }
         }
     }
@@ -771,6 +818,8 @@
         requestAnimationFrame(() => { queued = false; marks(); });
     };
     new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
+    // picking a drive only swaps a class: look again right after
+    for (const type of ["click", "keyup"]) document.addEventListener(type, () => setTimeout(pickedFolder, 50), true);
 
     /* ---- hold to confirm: arm, then hold 1.82 s ----
        the first press arms: the label says "hold to uninstall" and three
@@ -912,7 +961,7 @@
 
     addEventListener("online", offline);
     addEventListener("offline", offline);
-    setInterval(() => { running(); offline(); scanBetas(); updates(); calendar(); schedule(); }, 2000);
+    setInterval(() => { running(); compound(); offline(); scanBetas(); updates(); calendar(); schedule(); }, 2000);
     scanBetas();
     updates();
     calendar();

@@ -412,3 +412,57 @@ html[data-livery-oranje]:root:root { --livery-signal-critical: #FF6A13; }
 /* car number: every move takes 330 ms on livery's curve. js/palette.js
    writes Steam's own transitions to the same; reduced motion keeps none */
 :root { --livery-steam-quick: var(--livery-duration-morph, 330ms); --livery-steam-motion: on; }
+
+/* tyre compounds: the status you chose, a banded sidewall around your own
+   avatar. soft red, medium yellow, hard white; offline takes the tyres off,
+   dims the avatar and turns the rain light on. friends keep plain colours */
+[data-livery-compound="soft"] { --livery-compound: var(--livery-signal-critical); }
+[data-livery-compound="medium"] { --livery-compound: var(--livery-signal-caution); }
+[data-livery-compound="hard"] { --livery-compound: var(--livery-text-primary); }
+
+:root:is([data-livery-compound="soft"], [data-livery-compound="medium"], [data-livery-compound="hard"]) .TitleBarControls .AccountMenu .avatarHolder {
+    position: relative;
+    overflow: visible !important;
+}
+
+:root:is([data-livery-compound="soft"], [data-livery-compound="medium"], [data-livery-compound="hard"]) .TitleBarControls .AccountMenu .avatarHolder .avatar {
+    border-radius: 50% !important;
+    border: none !important;
+    box-shadow: none !important;
+    transform: scale(0.72);
+}
+
+:root:is([data-livery-compound="soft"], [data-livery-compound="medium"], [data-livery-compound="hard"]) .TitleBarControls .AccountMenu .avatarHolder .avatarStatus { display: none !important; }
+
+:root:is([data-livery-compound="soft"], [data-livery-compound="medium"], [data-livery-compound="hard"]) .TitleBarControls .AccountMenu .avatarHolder::after,
+.StatusEntry[data-livery-compound]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: 1.5px solid transparent;
+    /* the band: two arcs of the compound's colour on a dark sidewall */
+    background: conic-gradient(from -50deg,
+        var(--livery-compound) 0 100deg, var(--livery-line-default) 0 180deg,
+        var(--livery-compound) 0 280deg, var(--livery-line-default) 0) border-box;
+    -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    pointer-events: none;
+}
+
+.StatusEntry[data-livery-compound] { position: relative; align-items: center; }
+.StatusEntry[data-livery-compound]::after {
+    position: relative;
+    inset: auto;
+    flex: none;
+    width: 10px;
+    height: 10px;
+    margin-left: 8px;
+}
+
+:root[data-livery-compound="off"] .TitleBarControls .AccountMenu .avatarHolder .avatar { opacity: 0.45; }
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-livery-offline] body::before { animation: none !important; }
+}

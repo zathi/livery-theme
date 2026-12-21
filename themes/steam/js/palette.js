@@ -345,7 +345,9 @@
 
     const style = document.createElement("style");
     style.dataset.livery = "on-light";
-    style.textContent = `.livery-on-light, .livery-on-light * {
+    // repeated class: outranks Steam's own a:hover and id-scoped label rules
+    style.textContent = `:root .livery-on-light.livery-on-light.livery-on-light,
+:root .livery-on-light.livery-on-light.livery-on-light * {
     color: var(--livery-button-primary-text) !important;
     -webkit-text-fill-color: var(--livery-button-primary-text) !important;
     text-shadow: none !important;
@@ -392,7 +394,8 @@
     const later = () => { if (!queued) { queued = true; setTimeout(sweep, 250); } };
     new MutationObserver(later).observe(document.documentElement, { subtree: true, childList: true });
     // hover can turn a key light: check the one under the pointer
-    document.addEventListener("pointerover", (e) => { const el = e.target.closest?.(CONTROLS); if (el) check(el); }, true);
-    document.addEventListener("pointerout", (e) => { const el = e.target.closest?.(CONTROLS); if (el) requestAnimationFrame(() => check(el)); }, true);
+    // and again once a fill transition has settled
+    document.addEventListener("pointerover", (e) => { const el = e.target.closest?.(CONTROLS); if (el) { check(el); setTimeout(() => check(el), 350); } }, true);
+    document.addEventListener("pointerout", (e) => { const el = e.target.closest?.(CONTROLS); if (el) { requestAnimationFrame(() => check(el)); setTimeout(() => check(el), 350); } }, true);
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", later, { once: true }); else later();
 })();

@@ -137,6 +137,16 @@
     --color-accent-contrast: var(--livery-button-primary-text) !important;
 }
 
+/* a dull key is livery's secondary key: control fill, chalk label, the hover
+   fill under the pointer. Steam paints it from the ramp's solid steps, which
+   livery keeps for text, so its hover came out mid grey under a chalk label */
+:root [data-accent-color="dull"] {
+    --color-accent-8: var(--livery-button-secondary-bg) !important;
+    --color-accent-9: var(--livery-bg-hover) !important;
+    --color-accent-10: var(--livery-bg-hover) !important;
+    --color-accent-contrast: var(--livery-button-secondary-text) !important;
+}
+
 /* ---- Ground and type ---- */
 
 html, body {

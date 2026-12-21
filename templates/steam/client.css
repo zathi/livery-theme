@@ -762,6 +762,36 @@ html.livery-clear .ContextMenuPopupBody .contextMenu {
 
 .DialogDropDownMenu_Item:focus-visible { box-shadow: inset 2px 0 0 var(--livery-signal-select) !important; }
 
+/* the option already chosen (a drive in Storage) keeps the hover fill and
+   the purple bar, so it reads as picked even while another row is lit */
+button:not(.DialogDropDown):has(> div > .IsSelectedDropdownOption) {
+    background: var(--livery-bg-hover) !important;
+    color: var(--livery-text-primary) !important;
+    box-shadow: inset 3px 0 0 var(--livery-signal-select) !important;
+}
+
+/* the install dialog's drives: pick one. rows rest neutral, the pointer
+   lights the hover fill, the picked drive keeps it with a purple bar */
+.FolderSelector .FolderOption {
+    background: var(--livery-bg-control) !important;
+    color: var(--livery-text-body) !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+.FolderSelector .FolderOption:hover { background: var(--livery-bg-hover) !important; color: var(--livery-text-primary) !important; }
+
+.FolderSelector .FolderOption[data-livery-picked] {
+    background: var(--livery-bg-hover) !important;
+    color: var(--livery-text-primary) !important;
+    box-shadow: inset 3px 0 0 var(--livery-signal-select) !important;
+}
+
+.FolderSelector .FolderOption:is(:focus-visible, .Focused) {
+    outline: 2px solid var(--livery-signal-select) !important;
+    outline-offset: 2px !important;
+}
+
 /* ---- Dialogs ---- */
 
 .ModalPosition, .FullModalOverlay { background: var(--livery-steam-scrim) !important; }
