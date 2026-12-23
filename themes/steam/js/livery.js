@@ -822,7 +822,7 @@
     for (const type of ["click", "keyup"]) document.addEventListener(type, () => setTimeout(pickedFolder, 50), true);
 
     /* ---- hold to confirm: arm, then hold 1.82 s ----
-       the first press arms: the label says "hold to uninstall" and three
+       the first press arms: the label says "Hold to uninstall" and three
        sectors drain, one a second, then it disarms. press and hold fills the
        key; letting go early cancels, Esc disarms. only a full hold lets the
        original click through. Steam's own text is never touched: the label is
@@ -832,7 +832,7 @@
        inside Steam's own confirmation dialog. a menu item that only opens
        that dialog is a plain click, so nothing asks twice */
     const DANGER_BUTTON = /^(uninstall|delete|remove|desinstalar|excluir|apagar|remover)\b/i;
-    const HOLD = { en: "hold to ", pt: "segure para " };
+    const HOLD = { en: "Hold to ", pt: "Segure para " };
     /* the same keys in any language: Steam's own words for them, from its
        localisation table, so the hold does not depend on English */
     const DANGER_TOKENS = ["UninstallDialog_Uninstall", "ContentManagement_UninstallButton", "Button_Delete",
